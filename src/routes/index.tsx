@@ -1,9 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  BadgeCheck, ChevronLeft, ArrowRight, Check, AtSign, ShieldCheck, Clock, Sparkles,
-  Headphones, LineChart, UserRound, Lock, type LucideIcon,
-} from "lucide-react";
+import { BadgeCheck, ChevronLeft, ArrowRight, Check, AtSign, Lock } from "lucide-react";
+import { PricingPlans } from "@/components/PricingPlans";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,57 +18,12 @@ export const Route = createFileRoute("/")({
 });
 
 type Step = "welcome" | "user" | "plans";
-type Feature = { icon: LucideIcon; text: string };
-type Plan = { id: string; name: string; tagline: string; price: string; delivery: string; popular?: boolean; features: Feature[] };
-
-const plans: Plan[] = [
-  {
-    id: "esencial", name: "Esencial", tagline: "Prepara tu perfil para la solicitud.", price: "9,99", delivery: "7 días hábiles",
-    features: [
-      { icon: UserRound, text: "Auditoría completa del perfil" },
-      { icon: ShieldCheck, text: "Checklist de requisitos oficiales" },
-      { icon: Sparkles, text: "Guía de solicitud paso a paso" },
-      { icon: Headphones, text: "Soporte por email" },
-    ],
-  },
-  {
-    id: "profesional", name: "Profesional", tagline: "Gestión completa de tu solicitud.", price: "24,99", delivery: "72 horas", popular: true,
-    features: [
-      { icon: UserRound, text: "Todo lo incluido en Esencial" },
-      { icon: Sparkles, text: "Optimización de bio, foto y enlaces" },
-      { icon: ShieldCheck, text: "Preparación y envío de la solicitud" },
-      { icon: Clock, text: "Revisión prioritaria" },
-      { icon: Headphones, text: "Soporte por chat" },
-    ],
-  },
-  {
-    id: "elite", name: "Élite", tagline: "Acompañamiento personal de principio a fin.", price: "49,99", delivery: "24 horas",
-    features: [
-      { icon: UserRound, text: "Todo lo incluido en Profesional" },
-      { icon: LineChart, text: "Plan de crecimiento y autoridad" },
-      { icon: Sparkles, text: "Gestor personal dedicado" },
-      { icon: ShieldCheck, text: "Reenvío ilimitado de solicitudes" },
-      { icon: Headphones, text: "Soporte prioritario 24/7" },
-    ],
-  },
-];
-
-function IconTile({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-secondary">
-      <Icon className="h-[15px] w-[15px] text-foreground" strokeWidth={1.75} />
-    </span>
-  );
-}
 
 function Index() {
   const [step, setStep] = useState<Step>("welcome");
   const [username, setUsername] = useState("");
-  const [selected, setSelected] = useState("profesional");
-  const [accepted, setAccepted] = useState(false);
   const clean = username.replace(/^@+/, "").trim();
   const valid = /^[a-zA-Z0-9._]{2,24}$/.test(clean);
-  const plan = plans.find((p) => p.id === selected);
 
   return (
     <main className="min-h-dvh bg-background px-5 pb-16 pt-6 text-foreground">
@@ -152,58 +105,7 @@ function Index() {
               <span className="text-[14px] font-medium">@{clean}</span>
             </div>
 
-            <div className="mt-8 space-y-3" role="radiogroup" aria-label="Planes">
-              {plans.map((p) => {
-                const on = p.id === selected;
-                return (
-                  <button key={p.id} role="radio" aria-checked={on} onClick={() => setSelected(p.id)}
-                    className={`block w-full rounded-[22px] border bg-card p-5 text-left transition-all ${on ? "border-foreground shadow-[var(--shadow-card)]" : "border-border"}`}>
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-[19px] font-semibold tracking-tight">{p.name}</h3>
-                          {p.popular && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">Recomendado</span>}
-                        </div>
-                        <p className="mt-0.5 text-[14px] text-muted-foreground">{p.tagline}</p>
-                      </div>
-                      <span className={`mt-1 flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] ${on ? "border-foreground bg-foreground" : "border-border"}`}>
-                        {on && <Check className="h-3 w-3 text-background" strokeWidth={3} />}
-                      </span>
-                    </div>
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-[34px] font-semibold tracking-[-0.03em]">{p.price} €</span>
-                      <span className="text-[13px] text-muted-foreground">pago único</span>
-                    </div>
-                    <div className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5" strokeWidth={1.75} /> Entrega en {p.delivery}
-                    </div>
-                    {on && (
-                      <ul className="mt-5 space-y-2.5 border-t border-border pt-5 animate-in fade-in duration-300">
-                        {p.features.map((f) => (
-                          <li key={f.text} className="flex items-center gap-3 text-[15px]"><IconTile icon={f.icon} />{f.text}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <label className="mt-6 flex cursor-pointer items-start gap-3 px-1">
-              <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-foreground" />
-              <span className="text-[13px] leading-relaxed text-muted-foreground">
-                He leído y acepto los <Link to="/terminos" className="text-foreground underline underline-offset-2">Términos y condiciones</Link> y entiendo que la verificación final la decide TikTok.
-              </span>
-            </label>
-
-            <div className="sticky bottom-4 mt-6">
-              <button data-plan={selected} disabled={!accepted} className="h-[52px] w-full rounded-2xl bg-foreground text-[17px] font-semibold text-background shadow-[var(--shadow-card)] transition active:scale-[0.98] disabled:opacity-30">
-                Pagar {plan?.price} €
-              </button>
-            </div>
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
-              <Lock className="h-3 w-3" strokeWidth={2} /> Pago cifrado y seguro
-            </p>
+            <div className="mt-8"><PricingPlans username={clean} /></div>
           </section>
         )}
       </div>
