@@ -80,9 +80,9 @@
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
+  --primary: oklch(0.6 0.2 255);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.005 255);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
   --muted-foreground: oklch(0.554 0.046 257.417);
@@ -154,3 +154,9 @@
     color: var(--color-foreground);
   }
 }
+
+:root { --shadow-soft: 0 12px 30px -12px color-mix(in oklab, var(--primary) 50%, transparent); }
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif; }
+input { font-size: 17px; }
+@utility ios-bg { background: radial-gradient(120% 60% at 0% 0%, oklch(0.93 0.05 255) 0%, transparent 60%), radial-gradient(100% 60% at 100% 100%, oklch(0.94 0.04 330) 0%, transparent 60%), var(--background); }
+@utility glass { background: color-mix(in oklab, var(--card) 65%, transparent); backdrop-filter: blur(24px) saturate(180%); border: 1px solid color-mix(in oklab, var(--card) 80%, transparent); box-shadow: 0 8px 32px -12px oklch(0 0 0 / 0.12); }
