@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Keep the `/admin` login, server functions, and panel together in `src/routes/admin.tsx`; read admin credentials and the session encryption key only inside server handlers so no password ships to the browser.

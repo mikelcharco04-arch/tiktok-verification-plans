@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { BadgeCheck, ChevronLeft, ArrowRight, Check, AtSign, Lock } from "lucide-react";
 import { PricingPlans } from "@/components/PricingPlans";
+import seoCover from "@/assets/verificado-seo-cover.jpg.asset.json";
+
+const socialImageUrl = `https://tiktok-verification-plans.lovable.app${seoCover.url}`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -11,7 +14,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Verificado TikTok" },
       { property: "og:description", content: "Servicio profesional de preparación y gestión de verificación para cuentas de TikTok." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: socialImageUrl },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: socialImageUrl },
     ],
   }),
   component: Index,
