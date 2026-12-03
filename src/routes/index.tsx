@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { BadgeCheck, ChevronLeft, ArrowRight, Check, AtSign, Lock } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { lookupTikTokUser } from "@/lib/tiktok.functions";
+import { BadgeCheck, ChevronLeft, ArrowRight, Check, AtSign, Lock, Loader2 } from "lucide-react";
 import { PricingPlans } from "@/components/PricingPlans";
 import seoCover from "@/assets/verificado-seo-cover.jpg.asset.json";
 
@@ -29,6 +31,31 @@ function Index() {
   const [username, setUsername] = useState("");
   const clean = username.replace(/^@+/, "").trim();
   const valid = /^[a-zA-Z0-9._]{2,24}$/.test(clean);
+  const lookup = useServerFn(lookupTikTokUser);
+  const [checking, setChecking] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState("");
+
+  async function verifyAndContinue() {
+    if (!valid || checking) return;
+    setChecking(true);
+    setLookupError(null);
+    try {
+      const r = await lookup({ data: { username: clean } });
+      if (r.status === "found") {
+        setDisplayName(r.displayName);
+        setStep("plans");
+      } else if (r.status === "not_found") {
+        setLookupError(`No encontramos la cuenta @${clean} en TikTok. Revisa que esté bien escrita.`);
+      } else {
+        setLookupError("No pudimos conectar con TikTok. Inténtalo de nuevo en unos segundos.");
+      }
+    } catch {
+      setLookupError("No pudimos conectar con TikTok. Inténtalo de nuevo en unos segundos.");
+    } finally {
+      setChecking(false);
+    }
+  }
 
   return (
     <main className="min-h-dvh bg-background px-5 pb-16 pt-6 text-foreground">
@@ -85,18 +112,22 @@ function Index() {
             <label htmlFor="tt-user" className="mt-8 block px-1 text-[13px] font-medium text-muted-foreground">Usuario de TikTok</label>
             <div className="mt-2 flex h-[52px] items-center gap-2 rounded-2xl border border-border bg-card px-4 focus-within:border-foreground transition-colors">
               <AtSign className="h-[18px] w-[18px] shrink-0 text-muted-foreground" strokeWidth={1.75} />
-              <input id="tt-user" autoFocus autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="tuusuario" className="min-w-0 flex-1 bg-transparent text-[17px] outline-hidden placeholder:text-muted-foreground/60" />
+              <input id="tt-user" autoFocus autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={(e) => { setUsername(e.target.value); setLookupError(null); }} onKeyDown={(e) => { if (e.key === "Enter") void verifyAndContinue(); }} placeholder="tuusuario" className="min-w-0 flex-1 bg-transparent text-[17px] outline-hidden placeholder:text-muted-foreground/60" />
               {valid && <Check className="h-[18px] w-[18px] shrink-0 text-primary" strokeWidth={2.25} />}
             </div>
-            <p className={`mt-2 px-1 text-[13px] ${username && !valid ? "text-destructive" : "text-muted-foreground"}`}>
-              {username && !valid ? "Usa entre 2 y 24 letras, números, puntos o guiones bajos." : "Nunca te pediremos tu contraseña."}
+            <p role={lookupError ? "alert" : undefined} className={`mt-2 px-1 text-[13px] ${(username && !valid) || lookupError ? "text-destructive" : "text-muted-foreground"}`}>
+              {username && !valid ? "Usa entre 2 y 24 letras, números, puntos o guiones bajos." : lookupError ?? "Nunca te pediremos tu contraseña."}
             </p>
             <div className="mt-8 flex items-start gap-3 rounded-2xl bg-secondary p-4">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
               <p className="text-[13px] leading-relaxed text-muted-foreground">Solo usamos tu usuario público para revisar el perfil. Tus datos se tratan de forma confidencial.</p>
             </div>
-            <button disabled={!valid} onClick={() => setStep("plans")} className="mt-8 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground text-[17px] font-semibold text-background transition active:scale-[0.98] disabled:opacity-30">
-              Siguiente <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2} />
+            <button disabled={!valid || checking} onClick={() => void verifyAndContinue()} className="mt-8 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-foreground text-[17px] font-semibold text-background transition active:scale-[0.98] disabled:opacity-30">
+              {checking ? (
+                <><Loader2 className="h-[18px] w-[18px] animate-spin" strokeWidth={2} /> Buscando en TikTok…</>
+              ) : (
+                <>Siguiente <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2} /></>
+              )}
             </button>
           </section>
         )}
@@ -107,7 +138,8 @@ function Index() {
             <h2 className="mt-2 text-[32px] font-semibold tracking-[-0.02em]">Elige tu plan</h2>
             <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold uppercase text-background">{clean.charAt(0)}</span>
-              <span className="text-[14px] font-medium">@{clean}</span>
+              <span className="text-[14px] font-medium">{displayName && displayName !== clean ? `${displayName} · ` : ""}@{clean}</span>
+              <BadgeCheck className="h-4 w-4 text-primary" strokeWidth={2} aria-label="Cuenta encontrada" />
             </div>
 
             <div className="mt-8"><PricingPlans username={clean} /></div>
