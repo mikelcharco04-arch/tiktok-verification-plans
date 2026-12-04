@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
+import { formatExactCount, formatProfileCount, type TikTokProfile } from "@/lib/tiktok-profile";
 import {
   AlertCircle, BadgeCheck, Check, ChevronDown, ChevronLeft, Clock, CreditCard,
   Headphones, LineChart, Lock, RotateCcw, ShieldCheck, Sparkles, UserRound, X,
@@ -53,26 +54,54 @@ function CheckDot({ tone }: { tone: "blue" | "gold" }) {
   );
 }
 
-/** Vista previa de perfil inspirada en TikTok, con el estilo de insignia de cada plan. */
-function ProfilePreview({ username, badge }: { username: string; badge: BadgeStyle }) {
+/** Vista previa con los datos públicos reales y el estilo de insignia de cada plan. */
+function ProfilePreview({ profile, badge }: { profile: TikTokProfile; badge: BadgeStyle }) {
+  const stats = [
+    { value: profile.following, label: "Siguiendo" },
+    { value: profile.followers, label: "Seguidores" },
+    { value: profile.likes, label: "Me gusta" },
+  ];
+
   return (
-    <div className="flex flex-col items-center rounded-2xl bg-secondary px-4 py-5">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-foreground text-[20px] font-semibold uppercase text-background">
-        {username.charAt(0)}
-      </div>
-      <div className="mt-2 flex max-w-full items-center gap-1.5">
-        <span className="truncate text-[15px] font-semibold">@{username}</span>
+    <div className="flex flex-col items-center rounded-2xl border border-border/60 bg-secondary px-4 py-5">
+      {profile.avatarUrl ? (
+        <img
+          src={profile.avatarUrl}
+          alt={`Foto de perfil de ${profile.displayName}`}
+          referrerPolicy="no-referrer"
+          className="h-[72px] w-[72px] rounded-full border border-border bg-card object-cover shadow-[var(--shadow-card)]"
+        />
+      ) : (
+        <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-foreground text-[24px] font-semibold uppercase text-background">
+          {profile.username.charAt(0)}
+        </div>
+      )}
+      <p className="mt-3 max-w-full truncate text-[16px] font-semibold tracking-[-0.01em]">{profile.displayName}</p>
+      <div className="mt-0.5 flex max-w-full items-center gap-1.5">
+        <span className="truncate text-[13px] text-muted-foreground">@{profile.username}</span>
         {badge === "inline" && <CheckDot tone="blue" />}
       </div>
       {badge !== "inline" && (
-        <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-card py-1 pl-1 pr-3 text-[12px] font-medium text-muted-foreground">
+        <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-card py-1 pl-1 pr-3 text-[12px] font-medium text-muted-foreground shadow-sm">
           <CheckDot tone={badge === "pill-gold" ? "gold" : "blue"} /> Cuenta verificada
         </span>
       )}
-      <div className="mt-3 grid w-full grid-cols-3 divide-x divide-border text-center">
-        {[["—", "Siguiendo"], ["—", "Seguidores"], ["—", "Me gusta"]].map(([v, l]) => (
-          <div key={l}><p className="text-[14px] font-semibold">{v}</p><p className="text-[11px] text-muted-foreground">{l}</p></div>
+      <div className="mt-4 grid w-full grid-cols-3 divide-x divide-border text-center">
+        {stats.map(({ value, label }) => (
+          <div key={label} className="px-1" title={`${formatExactCount(value)} ${label.toLowerCase()}`}>
+            <p className="text-[16px] font-semibold tabular-nums tracking-[-0.02em]">{formatProfileCount(value)}</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{label}</p>
+          </div>
         ))}
+      </div>
+      {profile.biography && (
+        <p className="mt-4 line-clamp-3 w-full border-t border-border pt-3 text-center text-[13px] leading-relaxed text-muted-foreground">
+          {profile.biography}
+        </p>
+      )}
+      <div className="mt-3 flex w-full items-center justify-between gap-3 text-[11px] text-muted-foreground">
+        <span>{formatProfileCount(profile.videos)} videos</span>
+        <span>Datos públicos de TikTok</span>
       </div>
     </div>
   );
@@ -154,7 +183,7 @@ const COUNTRIES: Country[] = [
   { code: "XX", name: "Otro país", flag: "🌐", dial: "", currency: "USD", rate: 1, placeholder: "123 456 789" },
 ];
 
-const FALLBACK_COUNTRY = COUNTRIES[0];
+const FALLBACK_COUNTRY: Country = COUNTRIES[0]!;
 
 const TZ_COUNTRY: Record<string, string> = {
   "America/Tegucigalpa": "HN", "America/Guatemala": "GT", "America/El_Salvador": "SV",
@@ -1093,8 +1122,9 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
   );
 }
 
-export function PricingPlans({ username, onPay }: { username: string; onPay?: (plan: Plan) => void }) {
+export function PricingPlans({ profile, onPay }: { profile: TikTokProfile; onPay?: (plan: Plan) => void }) {
   const [selected, setSelected] = useState<Plan | null>(null);
+  const username = profile.username;
 
   return (
     <div>
@@ -1112,7 +1142,7 @@ export function PricingPlans({ username, onPay }: { username: string; onPay?: (p
               <BadgeCheck className={`h-6 w-6 shrink-0 ${p.badge === "pill-gold" ? "text-verified-gold" : "text-verified"}`} strokeWidth={1.75} />
             </div>
 
-            <div className="mt-4"><ProfilePreview username={username} badge={p.badge} /></div>
+            <div className="mt-4"><ProfilePreview profile={profile} badge={p.badge} /></div>
 
             <div className="mt-5 flex items-baseline gap-1.5">
               <span className="text-[34px] font-semibold tracking-[-0.03em]">{p.price} USD</span>

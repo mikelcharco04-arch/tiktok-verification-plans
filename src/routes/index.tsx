@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupTikTokUser } from "@/lib/tiktok.functions";
+import type { TikTokProfile } from "@/lib/tiktok-profile";
 import { BadgeCheck, ChevronLeft, ArrowRight, Check, AtSign, Lock, Loader2 } from "lucide-react";
 import { PricingPlans } from "@/components/PricingPlans";
 import seoCover from "@/assets/verificado-seo-cover.jpg.asset.json";
@@ -34,7 +35,7 @@ function Index() {
   const lookup = useServerFn(lookupTikTokUser);
   const [checking, setChecking] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
-  const [displayName, setDisplayName] = useState("");
+  const [profile, setProfile] = useState<TikTokProfile | null>(null);
 
   async function verifyAndContinue() {
     if (!valid || checking) return;
@@ -43,7 +44,7 @@ function Index() {
     try {
       const r = await lookup({ data: { username: clean } });
       if (r.status === "found") {
-        setDisplayName(r.displayName);
+        setProfile(r.profile);
         setStep("plans");
       } else if (r.status === "not_found") {
         setLookupError(`No encontramos la cuenta @${clean} en TikTok. Revisa que esté bien escrita.`);
@@ -132,17 +133,21 @@ function Index() {
           </section>
         )}
 
-        {step === "plans" && (
+        {step === "plans" && profile && (
           <section className="animate-in fade-in slide-in-from-right-4 duration-300">
             <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Paso 2 de 2</p>
             <h2 className="mt-2 text-[32px] font-semibold tracking-[-0.02em]">Elige tu plan</h2>
-            <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold uppercase text-background">{clean.charAt(0)}</span>
-              <span className="text-[14px] font-medium">{displayName && displayName !== clean ? `${displayName} · ` : ""}@{clean}</span>
-              <BadgeCheck className="h-4 w-4 text-primary" strokeWidth={2} aria-label="Cuenta encontrada" />
+            <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3">
+              {profile.avatarUrl ? (
+                <img src={profile.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold uppercase text-background">{profile.username.charAt(0)}</span>
+              )}
+              <span className="truncate text-[14px] font-medium">{profile.displayName} · @{profile.username}</span>
+              <BadgeCheck className="h-4 w-4 shrink-0 text-primary" strokeWidth={2} aria-label="Cuenta encontrada" />
             </div>
 
-            <div className="mt-8"><PricingPlans username={clean} /></div>
+            <div className="mt-8"><PricingPlans profile={profile} /></div>
           </section>
         )}
       </div>
