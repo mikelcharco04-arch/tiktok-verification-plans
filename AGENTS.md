@@ -32,3 +32,4 @@ use the editor.
 ## Architecture
 
 - Keep the `/admin` login, server functions, and panel together in `src/routes/admin.tsx`; read admin credentials and the session encryption key only inside server handlers so no password ships to the browser.
+- Keep account search and profile confirmation presentation in `AccountStep`, with lookup state owned by the index route, so the same returned profile is passed to the plans only after confirmation.
