@@ -59,7 +59,9 @@ function Index() {
   }
 
   return (
-    <main className="min-h-dvh bg-background px-5 pb-16 pt-6 text-foreground">
+    <main className="relative isolate min-h-dvh overflow-hidden bg-background px-5 pb-16 pt-6 text-foreground">
+      <div aria-hidden="true" className="app-ambient pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px]" />
+      <div aria-hidden="true" className="app-grid pointer-events-none absolute inset-x-[-30%] top-[210px] -z-10 h-[300px]" />
       <div className="mx-auto w-full max-w-md">
         <header className="mb-8 flex h-10 items-center justify-between">
           {step !== "welcome" ? (
@@ -77,9 +79,12 @@ function Index() {
         {step === "welcome" && (
           <section className="flex min-h-[78dvh] flex-col animate-in fade-in duration-500">
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <div className="relative mb-10">
-                <div className="flex h-[88px] w-[88px] items-center justify-center rounded-[26px] bg-foreground shadow-[var(--shadow-card)]">
-                  <BadgeCheck className="h-11 w-11 text-background" strokeWidth={1.5} />
+              <div className="relative mb-10 flex items-center justify-center">
+                <div aria-hidden="true" className="absolute h-40 w-40 rounded-full bg-foreground/[0.08] blur-3xl" />
+                <div aria-hidden="true" className="absolute h-[116px] w-[116px] rounded-[34px] border border-foreground/[0.06]" />
+                <div className="relative flex h-[88px] w-[88px] items-center justify-center rounded-[26px] border border-foreground/15 bg-card shadow-[var(--shadow-soft)]">
+                  <div aria-hidden="true" className="absolute inset-px rounded-[25px] border border-foreground/[0.035]" />
+                  <BadgeCheck className="h-11 w-11 text-foreground" strokeWidth={1.35} />
                 </div>
               </div>
               <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Servicio profesional</p>

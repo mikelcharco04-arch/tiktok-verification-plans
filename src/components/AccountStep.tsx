@@ -18,7 +18,7 @@ export function AccountStep({ username, valid, checking, error, profile, onUsern
   return (
     <section className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 duration-300" aria-busy={checking}>
       <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card text-foreground">02</span>
+        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-foreground/15 bg-card text-[11px] text-foreground shadow-[var(--shadow-card)]">02</span>
         <span>IDENTIFICA TU PERFIL</span>
       </div>
       <h2 className="mt-5 text-[34px] font-semibold leading-tight">Tu cuenta</h2>

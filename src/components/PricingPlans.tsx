@@ -63,7 +63,7 @@ function ProfilePreview({ profile, badge }: { profile: TikTokProfile; badge: Bad
   ];
 
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-border/60 bg-secondary px-4 py-5">
+    <div className="flex flex-col items-center rounded-2xl border border-border/80 bg-background/60 px-4 py-5">
       {profile.avatarUrl ? (
         <img
           src={profile.avatarUrl}
@@ -1130,9 +1130,11 @@ export function PricingPlans({ profile, onPay }: { profile: TikTokProfile; onPay
     <div>
       <div className="space-y-4">
         {plans.map((p) => (
-          <article key={p.id} className={`relative rounded-[24px] border bg-card p-5 ${p.popular ? "border-foreground shadow-[var(--shadow-card)]" : "border-border"}`}>
+          <article key={p.id} className={`group relative overflow-hidden rounded-[24px] border bg-card p-5 shadow-[var(--shadow-card)] ${p.popular ? "border-foreground/35" : "border-border"}`}>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-foreground/45 to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-48 w-48 rounded-full bg-foreground/[0.035] blur-3xl" />
             {p.popular && (
-              <span className="absolute -top-3 left-5 rounded-full bg-foreground px-3 py-1 text-[11px] font-semibold text-background">Más elegido</span>
+              <span className="relative mb-4 inline-flex rounded-full border border-foreground/15 bg-foreground px-3 py-1 text-[11px] font-semibold text-background shadow-[var(--shadow-card)]">Más elegido</span>
             )}
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div className="min-w-0">
