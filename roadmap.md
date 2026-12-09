@@ -7,3 +7,5 @@
 - [x] Refinar «Tu cuenta», el estado de búsqueda y la confirmación del perfil sin candado.
 - [x] Aplicar el acabado monocromático negro, grafito y plata de la nueva referencia visual.
 - [x] Comprobar el nuevo diseño y el recorrido de bienvenida, cuenta y planes en móvil.
+- [x] Reorganizar las tarjetas con un diseño modular más compacto y profesional.
+- [x] Comprobar la nueva composición y los botones de los tres planes en móvil.

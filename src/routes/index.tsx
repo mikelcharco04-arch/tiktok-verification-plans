@@ -126,8 +126,11 @@ function Index() {
 
         {step === "plans" && profile && (
           <section className="animate-in fade-in slide-in-from-right-4 duration-300">
-            <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Paso 2 de 2</p>
-            <h2 className="mt-2 text-[32px] font-semibold tracking-[-0.02em]">Elige tu plan</h2>
+            <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              <span className="h-px w-6 bg-foreground/35" /> Paso 2 de 2 · Planes
+            </div>
+            <h2 className="mt-3 text-[34px] font-semibold tracking-[-0.03em]">Elige tu plan</h2>
+            <p className="mt-2 max-w-[20rem] text-[14px] leading-relaxed text-muted-foreground">Tres niveles de acompañamiento, con condiciones claras desde el inicio.</p>
             <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3">
               {profile.avatarUrl ? (
                 <img src={profile.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-full object-cover" />

@@ -54,7 +54,7 @@ function CheckDot({ tone }: { tone: "blue" | "gold" }) {
   );
 }
 
-/** Vista previa con los datos públicos reales y el estilo de insignia de cada plan. */
+/** Perfil público integrado en cada plan, con una composición compacta. */
 function ProfilePreview({ profile, badge }: { profile: TikTokProfile; badge: BadgeStyle }) {
   const stats = [
     { value: profile.following, label: "Siguiendo" },
@@ -63,43 +63,46 @@ function ProfilePreview({ profile, badge }: { profile: TikTokProfile; badge: Bad
   ];
 
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-border/80 bg-background/60 px-4 py-5">
-      {profile.avatarUrl ? (
-        <img
-          src={profile.avatarUrl}
-          alt={`Foto de perfil de ${profile.displayName}`}
-          referrerPolicy="no-referrer"
-          className="h-[72px] w-[72px] rounded-full border border-border bg-card object-cover shadow-[var(--shadow-card)]"
-        />
-      ) : (
-        <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-foreground text-[24px] font-semibold uppercase text-background">
-          {profile.username.charAt(0)}
+    <div className="rounded-2xl border border-border/80 bg-background/55 p-4">
+      <div className="flex items-center gap-3">
+        {profile.avatarUrl ? (
+          <img
+            src={profile.avatarUrl}
+            alt={`Foto de perfil de ${profile.displayName}`}
+            referrerPolicy="no-referrer"
+            className="h-14 w-14 shrink-0 rounded-2xl border border-border bg-card object-cover"
+          />
+        ) : (
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary text-[20px] font-semibold uppercase">
+            {profile.username.charAt(0)}
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <p className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.01em]">{profile.displayName}</p>
+            <CheckDot tone={badge === "pill-gold" ? "gold" : "blue"} />
+          </div>
+          <p className="mt-0.5 truncate text-[12px] text-muted-foreground">@{profile.username}</p>
+          <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-verified" /> Perfil conectado
+          </p>
         </div>
-      )}
-      <p className="mt-3 max-w-full truncate text-[16px] font-semibold tracking-[-0.01em]">{profile.displayName}</p>
-      <div className="mt-0.5 flex max-w-full items-center gap-1.5">
-        <span className="truncate text-[13px] text-muted-foreground">@{profile.username}</span>
-        {badge === "inline" && <CheckDot tone="blue" />}
+        <BadgeCheck className={`h-5 w-5 shrink-0 ${badge === "pill-gold" ? "text-verified-gold" : "text-verified"}`} strokeWidth={1.5} />
       </div>
-      {badge !== "inline" && (
-        <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-card py-1 pl-1 pr-3 text-[12px] font-medium text-muted-foreground shadow-sm">
-          <CheckDot tone={badge === "pill-gold" ? "gold" : "blue"} /> Cuenta verificada
-        </span>
-      )}
-      <div className="mt-4 grid w-full grid-cols-3 divide-x divide-border text-center">
+
+      <div className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border py-3 text-center">
         {stats.map(({ value, label }) => (
-          <div key={label} className="px-1" title={`${formatExactCount(value)} ${label.toLowerCase()}`}>
-            <p className="text-[16px] font-semibold tabular-nums tracking-[-0.02em]">{formatProfileCount(value)}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">{label}</p>
+          <div key={label} className="min-w-0 px-1" title={`${formatExactCount(value)} ${label.toLowerCase()}`}>
+            <p className="text-[15px] font-semibold tabular-nums tracking-[-0.02em]">{formatProfileCount(value)}</p>
+            <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{label}</p>
           </div>
         ))}
       </div>
+
       {profile.biography && (
-        <p className="mt-4 line-clamp-3 w-full border-t border-border pt-3 text-center text-[13px] leading-relaxed text-muted-foreground">
-          {profile.biography}
-        </p>
+        <p className="mt-3 line-clamp-2 text-[12px] leading-relaxed text-muted-foreground">{profile.biography}</p>
       )}
-      <div className="mt-3 flex w-full items-center justify-between gap-3 text-[11px] text-muted-foreground">
+      <div className="mt-3 flex items-center justify-between gap-3 text-[10px] text-muted-foreground">
         <span>{formatProfileCount(profile.videos)} videos</span>
         <span>Datos públicos de TikTok</span>
       </div>
@@ -1128,50 +1131,74 @@ export function PricingPlans({ profile, onPay }: { profile: TikTokProfile; onPay
 
   return (
     <div>
-      <div className="space-y-4">
-        {plans.map((p) => (
-          <article key={p.id} className={`group relative overflow-hidden rounded-[24px] border bg-card p-5 shadow-[var(--shadow-card)] ${p.popular ? "border-foreground/35" : "border-border"}`}>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-foreground/45 to-transparent" />
+      <div className="space-y-5">
+        {plans.map((p, index) => (
+          <article key={p.id} className={`group relative overflow-hidden rounded-[28px] border p-5 shadow-[var(--shadow-card)] ${p.popular ? "border-foreground/30 bg-secondary/45" : "border-border bg-card"}`}>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-foreground/40 to-transparent" />
             <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-48 w-48 rounded-full bg-foreground/[0.035] blur-3xl" />
-            {p.popular && (
-              <span className="relative mb-4 inline-flex rounded-full border border-foreground/15 bg-foreground px-3 py-1 text-[11px] font-semibold text-background shadow-[var(--shadow-card)]">Más elegido</span>
-            )}
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-              <div className="min-w-0">
-                <h3 className="text-[20px] font-semibold tracking-tight">{p.name}</h3>
-                <p className="mt-0.5 text-[14px] text-muted-foreground">{p.tagline}</p>
-              </div>
-              <BadgeCheck className={`h-6 w-6 shrink-0 ${p.badge === "pill-gold" ? "text-verified-gold" : "text-verified"}`} strokeWidth={1.75} />
-            </div>
 
-            <div className="mt-4"><ProfilePreview profile={profile} badge={p.badge} /></div>
-
-            <div className="mt-5 flex items-baseline gap-1.5">
-              <span className="text-[34px] font-semibold tracking-[-0.03em]">{p.price} USD</span>
-              <span className="text-[13px] text-muted-foreground">pago único</span>
-            </div>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
-              <Clock className="h-3.5 w-3.5" strokeWidth={1.75} /> Entrega en {p.delivery}
-            </p>
-
-            <ul className="mt-5 space-y-2.5 border-t border-border pt-5">
-              {p.features.map((f) => (
-                <li key={f.text} className="flex items-center gap-3 text-[15px]">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-secondary">
-                    <f.icon className="h-[15px] w-[15px]" strokeWidth={1.75} />
+            <div className="relative">
+              <div className="flex h-7 items-center justify-between gap-3">
+                <span className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground">0{index + 1} / 03</span>
+                {p.popular ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-background">
+                    <Sparkles className="h-3 w-3" strokeWidth={1.8} /> Más elegido
                   </span>
-                  {f.text}
-                </li>
-              ))}
-            </ul>
+                ) : (
+                  <span className="rounded-full border border-border px-3 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Pago único</span>
+                )}
+              </div>
 
-            <button
-              data-plan={p.id}
-              onClick={() => { onPay?.(p); setSelected(p); }}
-              className={`mt-6 h-[50px] w-full rounded-2xl text-[16px] font-semibold transition active:scale-[0.98] ${p.popular ? "bg-tiktok text-primary-foreground" : "bg-foreground text-background"}`}
-            >
-              Pagar {p.price} USD
-            </button>
+              <div className="mt-5 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h3 className="text-[27px] font-semibold leading-none tracking-[-0.035em]">{p.name}</h3>
+                  <p className="mt-2 max-w-[15rem] text-[13px] leading-relaxed text-muted-foreground">{p.tagline}</p>
+                </div>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-background/50">
+                  <BadgeCheck className={`h-5 w-5 ${p.badge === "pill-gold" ? "text-verified-gold" : "text-verified"}`} strokeWidth={1.5} />
+                </span>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-border/80 bg-background/45 px-4 py-4">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Inversión</p>
+                  <p className="mt-1 flex items-baseline gap-1.5">
+                    <span className="text-[34px] font-semibold leading-none tracking-[-0.045em]">{p.price}</span>
+                    <span className="text-[13px] font-medium text-muted-foreground">USD</span>
+                  </p>
+                </div>
+                <div className="border-l border-border pl-4 text-right">
+                  <Clock className="ml-auto h-4 w-4 text-muted-foreground" strokeWidth={1.6} />
+                  <p className="mt-1.5 text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Entrega</p>
+                  <p className="mt-0.5 text-[12px] font-medium">{p.delivery}</p>
+                </div>
+              </div>
+
+              <div className="mt-4"><ProfilePreview profile={profile} badge={p.badge} /></div>
+
+              <div className="mt-5 border-t border-border pt-5">
+                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Todo lo que incluye</p>
+                <ul className="mt-4 space-y-3.5">
+                  {p.features.map((f) => (
+                    <li key={f.text} className="flex items-center gap-3 text-[13px] leading-snug">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-background/45">
+                        <f.icon className="h-[13px] w-[13px]" strokeWidth={1.7} />
+                      </span>
+                      <span>{f.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                data-plan={p.id}
+                onClick={() => { onPay?.(p); setSelected(p); }}
+                className="mt-6 flex h-[52px] w-full items-center justify-between rounded-full bg-foreground px-5 text-[15px] font-semibold text-background transition active:scale-[0.98]"
+              >
+                <span>Elegir {p.name}</span>
+                <span className="flex items-center gap-2 text-[13px] font-medium">Pagar {p.price} USD <CreditCard className="h-4 w-4" strokeWidth={1.7} /></span>
+              </button>
+            </div>
           </article>
         ))}
       </div>
