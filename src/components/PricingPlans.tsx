@@ -1125,19 +1125,19 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
   );
 }
 
-export function PricingPlans({ profile, onPay }: { profile: TikTokProfile; onPay?: (plan: Plan) => void }) {
+export function PricingPlans({ profile, onPay, onIdentify }: { profile: TikTokProfile | null; onPay?: (plan: Plan) => void; onIdentify?: () => void }) {
   const [selected, setSelected] = useState<Plan | null>(null);
-  const username = profile.username;
+  const username = profile?.username ?? "";
 
   return (
     <div>
-      <div className="space-y-5">
+      <div className="grid items-stretch gap-5 lg:grid-cols-3">
         {plans.map((p, index) => (
           <article key={p.id} className={`group relative overflow-hidden rounded-[28px] border p-5 shadow-[var(--shadow-card)] ${p.popular ? "border-foreground/30 bg-secondary/45" : "border-border bg-card"}`}>
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-foreground/40 to-transparent" />
             <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-48 w-48 rounded-full bg-foreground/[0.035] blur-3xl" />
 
-            <div className="relative">
+            <div className="relative flex h-full flex-col">
               <div className="flex h-7 items-center justify-between gap-3">
                 <span className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground">0{index + 1} / 03</span>
                 {p.popular ? (
@@ -1174,9 +1174,9 @@ export function PricingPlans({ profile, onPay }: { profile: TikTokProfile; onPay
                 </div>
               </div>
 
-              <div className="mt-4"><ProfilePreview profile={profile} badge={p.badge} /></div>
+              {profile && <div className="mt-4"><ProfilePreview profile={profile} badge={p.badge} /></div>}
 
-              <div className="mt-5 border-t border-border pt-5">
+              <div className="mt-5 flex-1 border-t border-border pt-5">
                 <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Todo lo que incluye</p>
                 <ul className="mt-4 space-y-3.5">
                   {p.features.map((f) => (
@@ -1192,11 +1192,11 @@ export function PricingPlans({ profile, onPay }: { profile: TikTokProfile; onPay
 
               <button
                 data-plan={p.id}
-                onClick={() => { onPay?.(p); setSelected(p); }}
+                onClick={() => { if (!profile) { onIdentify?.(); return; } onPay?.(p); setSelected(p); }}
                 className="mt-6 flex h-[52px] w-full items-center justify-between rounded-full bg-foreground px-5 text-[15px] font-semibold text-background transition active:scale-[0.98]"
               >
-                <span>Elegir {p.name}</span>
-                <span className="flex items-center gap-2 text-[13px] font-medium">Pagar {p.price} USD <CreditCard className="h-4 w-4" strokeWidth={1.7} /></span>
+                <span>{profile ? `Elegir ${p.name}` : "Vincular cuenta"}</span>
+                <span className="flex items-center gap-2 text-[13px] font-medium">{profile ? `Pagar ${p.price} USD` : p.name} <CreditCard className="h-4 w-4" strokeWidth={1.7} /></span>
               </button>
             </div>
           </article>
@@ -1210,7 +1210,7 @@ export function PricingPlans({ profile, onPay }: { profile: TikTokProfile; onPay
         <Lock className="h-3 w-3" strokeWidth={2} /> Pago cifrado y seguro
       </p>
 
-      {selected && <PaymentSheet plan={selected} username={username} onClose={() => setSelected(null)} />}
+      {selected && profile && <PaymentSheet plan={selected} username={username} onClose={() => setSelected(null)} />}
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupTikTokUser } from "@/lib/tiktok.functions";
 import type { TikTokProfile } from "@/lib/tiktok-profile";
-import { BadgeCheck, ChevronLeft } from "lucide-react";
+import { ArrowDown, ArrowRight, BadgeCheck, Check, Search, Sparkles } from "lucide-react";
 import { AccountStep } from "@/components/AccountStep";
 import { PricingPlans } from "@/components/PricingPlans";
 import seoCover from "@/assets/verificado-seo-cover.jpg.asset.json";
@@ -26,10 +27,9 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Step = "welcome" | "user" | "plans";
-
 function Index() {
-  const [step, setStep] = useState<Step>("welcome");
+  const hydrated = useHydrated();
+  const [confirmedProfile, setConfirmedProfile] = useState<TikTokProfile | null>(null);
   const [username, setUsername] = useState("");
   const clean = username.replace(/^@+/, "").trim();
   const valid = /^[a-zA-Z0-9._]{2,24}$/.test(clean);
@@ -58,93 +58,91 @@ function Index() {
     }
   }
 
+  function scrollToSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  }
+
   return (
-    <main className="relative isolate min-h-dvh overflow-hidden bg-background px-5 pb-16 pt-6 text-foreground">
-      <div aria-hidden="true" className="app-ambient pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px]" />
-      <div aria-hidden="true" className="app-grid pointer-events-none absolute inset-x-[-30%] top-[210px] -z-10 h-[300px]" />
-      <div className="mx-auto w-full max-w-md">
-        <header className="mb-8 flex h-10 items-center justify-between">
-          {step !== "welcome" ? (
-            <button onClick={() => setStep(step === "plans" ? "user" : "welcome")} className="-ml-1 inline-flex items-center text-[17px] text-primary">
-              <ChevronLeft className="h-6 w-6" strokeWidth={2} /> Atrás
-            </button>
-          ) : <span />}
-          <div className="flex gap-1.5" aria-label="Progreso">
-            {(["welcome", "user", "plans"] as Step[]).map((s) => (
-              <span key={s} className={`h-1.5 rounded-full transition-all ${s === step ? "w-5 bg-foreground" : "w-1.5 bg-border"}`} />
+    <div className="relative isolate min-h-dvh overflow-x-clip bg-background text-foreground">
+      <div aria-hidden="true" className="app-ambient pointer-events-none absolute inset-x-0 top-0 -z-10 h-[900px]" />
+      <div aria-hidden="true" className="app-grid pointer-events-none absolute inset-x-[-15%] top-[290px] -z-10 h-[380px]" />
+
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-20 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
+          <Link to="/" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
+            <BadgeCheck className="h-7 w-7" strokeWidth={1.4} /> Verificado TikTok
+          </Link>
+          <nav aria-label="Menú principal" className="flex items-center gap-5 text-[12px] font-medium sm:gap-8 sm:text-[13px]">
+            <a href="#inicio" className="text-muted-foreground transition-colors hover:text-foreground">Inicio</a>
+            <a href="#cuenta" className="text-muted-foreground transition-colors hover:text-foreground">Tu cuenta</a>
+            <a href="#planes" className="text-muted-foreground transition-colors hover:text-foreground">Planes</a>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section id="inicio" className="mx-auto flex max-w-6xl scroll-mt-32 flex-col items-center px-5 pb-16 pt-20 text-center sm:px-8 sm:pb-24 sm:pt-28">
+          <div className="relative mb-9 flex h-24 w-24 items-center justify-center rounded-[28px] border border-foreground/15 bg-card shadow-[var(--shadow-soft)]">
+            <div aria-hidden="true" className="absolute -inset-4 rounded-[40px] border border-foreground/[0.06]" />
+            <BadgeCheck className="h-12 w-12" strokeWidth={1.2} />
+          </div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">Tu presencia. El siguiente nivel.</p>
+          <h1 className="mt-5 text-[52px] font-semibold leading-[1.02] tracking-[-0.055em] sm:text-[88px]">Verificado <span className="block text-muted-foreground sm:inline">TikTok</span></h1>
+          <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-muted-foreground sm:text-[19px]">Preparamos y gestionamos tu solicitud de verificación. Un proceso claro, un perfil real y el acompañamiento que necesitas.</p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <a href="#cuenta" className="inline-flex h-12 items-center gap-5 rounded-full bg-foreground px-7 text-[14px] font-semibold text-background">Comenzar <ArrowRight className="h-4 w-4" /></a>
+            <a href="#planes" className="inline-flex h-12 items-center gap-5 rounded-full border border-border bg-card/60 px-7 text-[14px] font-medium">Explorar planes <ArrowDown className="h-4 w-4" /></a>
+          </div>
+          <p className="mt-5 text-[11px] text-muted-foreground">Servicio independiente. La verificación final la decide TikTok.</p>
+          <div className="mt-16 grid w-full max-w-3xl grid-cols-3 divide-x divide-border border-y border-border py-6">
+            {[["01", "Encuentra tu cuenta"], ["02", "Confirma tu perfil"], ["03", "Elige tu plan"]].map(([number, label]) => (
+              <div key={number} className="px-2"><p className="font-mono text-[12px] text-muted-foreground">{number}</p><p className="mt-2 text-[12px] font-medium sm:text-[15px]">{label}</p></div>
             ))}
           </div>
-        </header>
+        </section>
 
-        {step === "welcome" && (
-          <section className="flex min-h-[78dvh] flex-col animate-in fade-in duration-500">
-            <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <div className="relative mb-10 flex items-center justify-center">
-                <div aria-hidden="true" className="absolute h-40 w-40 rounded-full bg-foreground/[0.08] blur-3xl" />
-                <div aria-hidden="true" className="absolute h-[116px] w-[116px] rounded-[34px] border border-foreground/[0.06]" />
-                <div className="relative flex h-[88px] w-[88px] items-center justify-center rounded-[26px] border border-foreground/15 bg-card shadow-[var(--shadow-soft)]">
-                  <div aria-hidden="true" className="absolute inset-px rounded-[25px] border border-foreground/[0.035]" />
-                  <BadgeCheck className="h-11 w-11 text-foreground" strokeWidth={1.35} />
-                </div>
-              </div>
-              <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Servicio profesional</p>
-              <h1 className="mt-3 text-[40px] font-semibold leading-[1.05] tracking-[-0.03em]">Verificado<br />TikTok</h1>
-              <p className="mt-4 max-w-[19rem] text-[17px] leading-relaxed text-muted-foreground">
-                Preparamos y gestionamos tu solicitud de verificación con un proceso claro y seguro.
-              </p>
-              <div className="mt-10 grid w-full grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-4">
-                {[["3", "Pasos"], ["24 h", "Entrega desde"], ["100%", "Seguro"]].map(([v, l]) => (
-                  <div key={l} className="px-2">
-                    <p className="text-[19px] font-semibold tracking-tight">{v}</p>
-                    <p className="text-[12px] text-muted-foreground">{l}</p>
-                  </div>
-                ))}
-              </div>
+        <section id="cuenta" className="mx-auto grid max-w-6xl scroll-mt-36 gap-10 border-t border-border px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1fr] lg:gap-24 lg:py-24">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Conoce tu punto de partida</p>
+            <h2 className="mt-5 max-w-md text-[36px] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-[48px]">Todo comienza<br />con tu perfil.</h2>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground">Buscamos tu cuenta en TikTok para mostrar tu nombre, foto, biografía y estadísticas públicas. Tú confirmas el perfil antes de elegir un plan.</p>
+            <div className="mt-8 space-y-5">
+              {([[Search, "Búsqueda real", "Los datos públicos de tu propia cuenta."], [Check, "Tú tienes el control", "Revisa el perfil y confirma que es el tuyo."], [Sparkles, "Planes personalizados", "Tu perfil integrado en cada propuesta."]] as const).map(([Icon, title, text]) => {
+                const ItemIcon = Icon;
+                return <div key={String(title)} className="flex items-start gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card"><ItemIcon className="h-4 w-4" strokeWidth={1.5} /></span><div><p className="text-[14px] font-medium">{String(title)}</p><p className="mt-1 text-[13px] text-muted-foreground">{String(text)}</p></div></div>;
+              })}
             </div>
-            <button onClick={() => setStep("user")} className="mt-10 h-[52px] w-full rounded-2xl bg-foreground text-[17px] font-semibold text-background transition active:scale-[0.98]">
-              Comenzar
-            </button>
-            <p className="mt-4 text-center text-[12px] text-muted-foreground">
-              Al continuar aceptas los <Link to="/terminos" className="text-foreground underline underline-offset-2">Términos y condiciones</Link>
-            </p>
-          </section>
-        )}
+          </div>
+          <div className="min-w-0 rounded-[28px] border border-border bg-card/55 p-5 shadow-[var(--shadow-card)] sm:p-8" data-testid={hydrated ? "account-ready" : undefined}>
+            <AccountStep
+              username={username}
+              valid={valid}
+              checking={checking}
+              error={lookupError}
+              profile={profile}
+              onUsernameChange={(value) => { setUsername(value); setLookupError(null); setProfile(null); setConfirmedProfile(null); }}
+              onSearch={() => void verifyAndContinue()}
+              onConfirm={() => { if (profile) { setConfirmedProfile(profile); scrollToSection("planes"); } }}
+              onChangeAccount={() => { setProfile(null); setLookupError(null); setConfirmedProfile(null); }}
+            />
+          </div>
+        </section>
 
-        {step === "user" && (
-          <AccountStep
-            username={username}
-            valid={valid}
-            checking={checking}
-            error={lookupError}
-            profile={profile}
-            onUsernameChange={(value) => { setUsername(value); setLookupError(null); setProfile(null); }}
-            onSearch={() => void verifyAndContinue()}
-            onConfirm={() => { if (profile) setStep("plans"); }}
-            onChangeAccount={() => { setProfile(null); setLookupError(null); }}
-          />
-        )}
+        <section id="planes" className="mx-auto max-w-6xl scroll-mt-36 border-t border-border px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+            <div><p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Acompañamiento a tu medida</p><h2 className="mt-4 text-[36px] font-semibold tracking-[-0.04em] sm:text-[48px]">Elige tu plan</h2><p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">Tres niveles de acompañamiento, con condiciones claras desde el inicio.</p></div>
+            {confirmedProfile ? <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-[13px]"><Check className="h-4 w-4 shrink-0" /><span className="truncate">Perfil confirmado · @{confirmedProfile.username}</span></div> : <p className="max-w-xs text-[12px] leading-relaxed text-muted-foreground">Explora los planes. Confirma tu cuenta para verlos con tus datos reales.</p>}
+          </div>
+          <PricingPlans profile={confirmedProfile} onIdentify={() => scrollToSection("cuenta")} />
+        </section>
+      </main>
 
-        {step === "plans" && profile && (
-          <section className="animate-in fade-in slide-in-from-right-4 duration-300">
-            <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-              <span className="h-px w-6 bg-foreground/35" /> Paso 2 de 2 · Planes
-            </div>
-            <h2 className="mt-3 text-[34px] font-semibold tracking-[-0.03em]">Elige tu plan</h2>
-            <p className="mt-2 max-w-[20rem] text-[14px] leading-relaxed text-muted-foreground">Tres niveles de acompañamiento, con condiciones claras desde el inicio.</p>
-            <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3">
-              {profile.avatarUrl ? (
-                <img src={profile.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-full object-cover" />
-              ) : (
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold uppercase text-background">{profile.username.charAt(0)}</span>
-              )}
-              <span className="truncate text-[14px] font-medium">{profile.displayName} · @{profile.username}</span>
-              <BadgeCheck className="h-4 w-4 shrink-0 text-primary" strokeWidth={2} aria-label="Cuenta encontrada" />
-            </div>
-
-            <div className="mt-8"><PricingPlans profile={profile} /></div>
-          </section>
-        )}
-      </div>
-    </main>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-5 px-5 py-8 sm:flex-row sm:px-8">
+          <div><p className="text-[14px] font-semibold">Verificado TikTok</p><p className="mt-2 max-w-lg text-[11px] leading-relaxed text-muted-foreground">Servicio independiente, sin afiliación con TikTok o ByteDance. No garantizamos la aprobación de la verificación.</p></div>
+          <Link to="/terminos" className="shrink-0 text-[12px] text-muted-foreground underline underline-offset-4">Términos y condiciones</Link>
+        </div>
+      </footer>
+    </div>
   );
 }

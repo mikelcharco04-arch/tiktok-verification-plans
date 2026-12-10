@@ -9,3 +9,6 @@
 - [x] Comprobar el nuevo diseño y el recorrido de bienvenida, cuenta y planes en móvil.
 - [x] Reorganizar las tarjetas con un diseño modular más compacto y profesional.
 - [x] Comprobar la nueva composición y los botones de los tres planes en móvil.
+
+- [x] Convertir la portada, cuenta y planes en secciones de una sola página con menú superior.
+- [x] Comprobar navegación, confirmación del perfil y tarjetas en escritorio y móvil.
