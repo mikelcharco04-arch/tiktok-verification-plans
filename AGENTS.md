@@ -37,3 +37,4 @@ use the editor.
 - Keep account search and profile confirmation presentation in `AccountStep`, with lookup state owned by the index route, so the same returned profile is passed to the plans only after confirmation.
 
 - Keep the homepage as continuous anchor-linked sections; show plan previews without fabricated profile data and pass a profile to pricing only after explicit confirmation, so browsing does not bypass account review.
+- Use the controlled Radix popover for the homepage hamburger navigation at every viewport, closing on section selection so keyboard and outside-click dismissal stay consistent.

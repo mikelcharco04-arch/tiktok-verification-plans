@@ -4,7 +4,8 @@ import { useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupTikTokUser } from "@/lib/tiktok.functions";
 import type { TikTokProfile } from "@/lib/tiktok-profile";
-import { ArrowDown, ArrowRight, BadgeCheck, Check, Search, Sparkles } from "@/components/FlexIcons";
+import { ArrowDown, ArrowRight, BadgeCheck, Check, Menu, Search, Sparkles, X } from "@/components/FlexIcons";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AccountStep } from "@/components/AccountStep";
 import { PricingPlans } from "@/components/PricingPlans";
 import seoCover from "@/assets/verificado-seo-cover.jpg.asset.json";
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const hydrated = useHydrated();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [confirmedProfile, setConfirmedProfile] = useState<TikTokProfile | null>(null);
   const [username, setUsername] = useState("");
   const clean = username.replace(/^@+/, "").trim();
@@ -68,15 +70,27 @@ function Index() {
       <div aria-hidden="true" className="app-grid pointer-events-none absolute inset-x-[-15%] top-[290px] -z-10 h-[380px]" />
 
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-20 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex min-h-20 max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
             <BadgeCheck className="h-7 w-7" strokeWidth={1.4} /> Verificado TikTok
           </Link>
-          <nav aria-label="Menú principal" className="flex items-center gap-5 text-[12px] font-medium sm:gap-8 sm:text-[13px]">
-            <a href="#inicio" className="text-muted-foreground transition-colors hover:text-foreground">Inicio</a>
-            <a href="#cuenta" className="text-muted-foreground transition-colors hover:text-foreground">Tu cuenta</a>
-            <a href="#planes" className="text-muted-foreground transition-colors hover:text-foreground">Planes</a>
-          </nav>
+          <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+            <PopoverTrigger asChild>
+              <button type="button" aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                {menuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" sideOffset={12} style={{ animation: "none" }} className="w-[min(320px,calc(100vw-40px))] rounded-3xl border-border bg-card p-3 shadow-[var(--shadow-card)]">
+              <p className="px-4 pb-3 pt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Explora la página</p>
+              <nav aria-label="Menú principal" className="space-y-1">
+                {([["inicio", "Inicio", "01"], ["cuenta", "Tu cuenta", "02"], ["planes", "Planes", "03"]] as const).map(([id, label, number]) => (
+                  <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)} className="flex min-h-14 items-center gap-4 rounded-2xl px-4 text-[16px] font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                    <span aria-hidden="true" className="font-mono text-[11px] text-muted-foreground">{number}</span><span className="flex-1">{label}</span><ArrowRight size={18} className="text-muted-foreground" />
+                  </a>
+                ))}
+              </nav>
+            </PopoverContent>
+          </Popover>
         </div>
       </header>
 

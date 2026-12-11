@@ -31,6 +31,7 @@ export const ChevronUp = makeIcon("chevron-up", "m6.5 15 5.5-5.5 5.5 5.5");
 export const Check = makeIcon("check", "", tick);
 export const X = makeIcon("close", "m7 7 10 10M17 7 7 17");
 export const Minus = makeIcon("minus", "M6 12h12");
+export const Menu = makeIcon("menu", "M4 6h16M4 12h16M4 18h10");
 export const Search = makeIcon("search", "M17.2 10a7.2 7.2 0 1 1-14.4 0 7.2 7.2 0 0 1 14.4 0ZM6.7 9a3.4 3.4 0 0 1 2.4-2.4", "m16 14.5 5.5 5.5a1.8 1.8 0 0 1-2.5 2.5L13.5 17Z");
 export const AtSign = makeIcon("at-sign", "M16.5 7.5v6c0 3 5 3 5-1.5a9.5 9.5 0 1 0-4.2 7.9M16.5 11.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0");
 export const BadgeCheck = makeIcon("badge-check", "", seal + sealCutout);

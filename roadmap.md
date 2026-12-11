@@ -1,5 +1,8 @@
 # Tareas
 
+- [x] Reemplazar los enlaces superiores por un menú hamburguesa.
+- [x] Comprobar apertura, cierre y navegación en móvil y escritorio.
+
 - [x] Sustituir los iconos de interfaz por el estilo redondeado y grueso de la referencia Flex.
 - [x] Comprobar los nuevos iconos en escritorio y móvil.
 
