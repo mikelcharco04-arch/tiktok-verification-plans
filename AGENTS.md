@@ -31,7 +31,7 @@ use the editor.
 
 ## Architecture
 
-- Use `src/components/FlexIcons.tsx` for interface icons, with rounded bold outlines and solid accents; keep official third-party logos unchanged so brand marks remain recognizable.
+- Use `src/components/FlexIcons.tsx` for interface icons, with a consistent optical grid, rounded bold outlines, solid check silhouettes and negative-space verification seals; keep official third-party logos unchanged so brand marks remain recognizable.
 
 - Keep the `/admin` login, server functions, and panel together in `src/routes/admin.tsx`; read admin credentials and the session encryption key only inside server handlers so no password ships to the browser.
 - Keep account search and profile confirmation presentation in `AccountStep`, with lookup state owned by the index route, so the same returned profile is passed to the plans only after confirmation.

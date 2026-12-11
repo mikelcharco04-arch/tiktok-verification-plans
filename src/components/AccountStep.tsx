@@ -1,4 +1,4 @@
-import { ArrowRight, AtSign, BadgeCheck, Check, CircleCheck, Heart, Loader2, Search, Users, X } from "lucide-react";
+import { ArrowRight, AtSign, BadgeCheck, Check, CircleCheck, Heart, Loader2, Search, Users, X } from "@/components/FlexIcons";
 import { Button } from "@/components/ui/button";
 import { formatExactCount, formatProfileCount, type TikTokProfile } from "@/lib/tiktok-profile";
 

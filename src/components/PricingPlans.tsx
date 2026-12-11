@@ -5,7 +5,7 @@ import {
   AlertCircle, BadgeCheck, Check, ChevronDown, ChevronLeft, Clock, CreditCard,
   Headphones, LineChart, Lock, RotateCcw, ShieldCheck, Sparkles, UserRound, X,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/FlexIcons";
 
 type BadgeStyle = "inline" | "pill-blue" | "pill-gold";
 type Feature = { icon: LucideIcon; text: string };
@@ -49,7 +49,7 @@ export const plans: Plan[] = [
 function CheckDot({ tone }: { tone: "blue" | "gold" }) {
   return (
     <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${tone === "gold" ? "bg-verified-gold" : "bg-verified"}`}>
-      <Check className="h-2.5 w-2.5 text-background" strokeWidth={4} />
+      <Check className="h-3.5 w-3.5 text-background" />
     </span>
   );
 }
@@ -344,20 +344,9 @@ function Logo({ brand, active = true }: { brand: Exclude<Brand, null>; active?: 
   );
 }
 
-const CardGlyph = () => (
-  <svg width="18" height="11" viewBox="0 0 18 11" aria-hidden="true">
-    <rect width="18" height="11" rx="2.2" fill="#111" />
-    <rect x="2.7" y="2.4" width="6.3" height="2" rx="1" fill="#fff" />
-  </svg>
-);
+const CardGlyph = () => <CreditCard size={18} className="text-foreground" />;
 
-const CvcGlyph = () => (
-  <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
-    <rect x="0.8" y="0.8" width="22.4" height="14.4" rx="2.4" fill="#fff" stroke="#111" strokeWidth="1.6" />
-    <rect x="0.8" y="4" width="22.4" height="2.4" fill="#111" />
-    <text x="20" y="13.4" textAnchor="end" fontSize="6" fontFamily="Arial,Helvetica,sans-serif" fontWeight="700" fill="#111">123</text>
-  </svg>
-);
+const CvcGlyph = () => <CreditCard size={24} className="text-muted-foreground" aria-label="Código de seguridad al reverso de la tarjeta" />;
 
 const AppleGlyph = ({ size = 22 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

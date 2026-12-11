@@ -1,7 +1,7 @@
 # Tareas
 
-- [ ] Sustituir los iconos de interfaz por el estilo redondeado y grueso de la referencia Flex.
-- [ ] Comprobar los nuevos iconos en escritorio y móvil.
+- [x] Sustituir los iconos de interfaz por el estilo redondeado y grueso de la referencia Flex.
+- [x] Comprobar los nuevos iconos en escritorio y móvil.
 
 - [x] Crear `/admin` con acceso privado por correo y contraseña en un solo archivo TSX.
 - [x] Usar la primera imagen como portada para compartir del sitio.

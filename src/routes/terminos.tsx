@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/FlexIcons";
 
 export const Route = createFileRoute("/terminos")({
   head: () => ({

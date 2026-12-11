@@ -11,7 +11,7 @@ import {
   LogOut,
   Mail,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/FlexIcons";
 
 type AdminSession = {
   authenticated: boolean;

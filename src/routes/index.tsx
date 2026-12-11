@@ -4,7 +4,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupTikTokUser } from "@/lib/tiktok.functions";
 import type { TikTokProfile } from "@/lib/tiktok-profile";
-import { ArrowDown, ArrowRight, BadgeCheck, Check, Search, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, BadgeCheck, Check, Search, Sparkles } from "@/components/FlexIcons";
 import { AccountStep } from "@/components/AccountStep";
 import { PricingPlans } from "@/components/PricingPlans";
 import seoCover from "@/assets/verificado-seo-cover.jpg.asset.json";
