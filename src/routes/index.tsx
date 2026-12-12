@@ -69,11 +69,8 @@ function Index() {
       <div aria-hidden="true" className="app-ambient pointer-events-none absolute inset-x-0 top-0 -z-10 h-[900px]" />
       <div aria-hidden="true" className="app-grid pointer-events-none absolute inset-x-[-15%] top-[290px] -z-10 h-[380px]" />
 
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-20 max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-          <Link to="/" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
-            <BadgeCheck className="h-7 w-7" strokeWidth={1.4} /> Verificado TikTok
-          </Link>
+      <div className="absolute inset-x-0 top-0 z-30">
+        <div className="mx-auto flex max-w-6xl justify-end px-5 py-5 sm:px-8">
           <Popover open={menuOpen} onOpenChange={setMenuOpen}>
             <PopoverTrigger asChild>
               <button type="button" aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
@@ -92,7 +89,7 @@ function Index() {
             </PopoverContent>
           </Popover>
         </div>
-      </header>
+      </div>
 
       <main>
         <section id="inicio" className="mx-auto flex max-w-6xl scroll-mt-32 flex-col items-center px-5 pb-16 pt-20 text-center sm:px-8 sm:pb-24 sm:pt-28">
@@ -127,7 +124,7 @@ function Index() {
               })}
             </div>
           </div>
-          <div className="min-w-0 rounded-[28px] border border-border bg-card/55 p-5 shadow-[var(--shadow-card)] sm:p-8" data-testid={hydrated ? "account-ready" : undefined}>
+          <div className="identity-panel min-w-0 self-start rounded-[32px] border border-border p-6 sm:p-9" data-testid={hydrated ? "account-ready" : undefined}>
             <AccountStep
               username={username}
               valid={valid}
