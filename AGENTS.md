@@ -40,3 +40,5 @@ use the editor.
 - Use the controlled Radix popover for the homepage hamburger navigation at every viewport, closing on section selection so keyboard and outside-click dismissal stay consistent.
 - Place homepage navigation in an independent non-sticky button, not a branded bar, so it never covers the account section.
 - Keep identity motion in scoped CSS with reduced-motion overrides; animate lookup only while pending and never suggest verification approval.
+
+- Give profile statistics semantically distinct icons and return focus to the username input after clearing it, so recognition and keyboard continuation stay clear.

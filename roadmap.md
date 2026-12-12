@@ -1,5 +1,5 @@
 # Tareas
 
-- [x] Retirar la barra marcada, conservando un acceso discreto al menú.
-- [x] Rediseñar la identificación, búsqueda y confirmación con movimiento propio.
-- [x] Comprobar el recorrido, el movimiento reducido y el diseño en ambos tamaños.
+- [x] Refinar flechas, menú e iconos de estadísticas con la familia propia.
+- [x] Mejorar borrado y señales de búsqueda, reintento y confirmación.
+- [x] Comprobar búsqueda, navegación y presentación en móvil y escritorio.

@@ -30,4 +30,34 @@ describe("Confirmación de la cuenta", () => {
     fireEvent.click(screen.getByRole("button", { name: "Buscar otra cuenta" }));
     expect(onChangeAccount).toHaveBeenCalledTimes(1);
   });
+
+  it("no busca un usuario inválido ni permite duplicar una búsqueda pendiente", () => {
+    const onSearch = vi.fn();
+    const props = { username: "a", valid: false, checking: false, error: null, profile: null, onUsernameChange: vi.fn(), onSearch, onConfirm: vi.fn(), onChangeAccount: vi.fn() };
+    const { rerender } = render(<AccountStep {...props} />);
+    fireEvent.submit(screen.getByLabelText("Usuario de TikTok").closest("form")!);
+    expect(onSearch).not.toHaveBeenCalled();
+    rerender(<AccountStep {...props} username="tiktok" valid checking />);
+    fireEvent.submit(screen.getByLabelText("Usuario de TikTok").closest("form")!);
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Usuario de TikTok")).toBeDisabled();
+  });
+
+  it("borra el usuario y devuelve el foco al campo", () => {
+    const onUsernameChange = vi.fn();
+    render(<AccountStep username="tiktok" valid checking={false} error={null} profile={null} onUsernameChange={onUsernameChange} onSearch={vi.fn()} onConfirm={vi.fn()} onChangeAccount={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Borrar usuario" }));
+    expect(onUsernameChange).toHaveBeenCalledWith("");
+    expect(screen.getByLabelText("Usuario de TikTok")).toHaveFocus();
+  });
+
+  it("permite reintentar una búsqueda que falló sin confirmar el perfil", () => {
+    const onSearch = vi.fn();
+    const onConfirm = vi.fn();
+    render(<AccountStep username="tiktok" valid checking={false} error="No pudimos conectar con TikTok." profile={null} onUsernameChange={vi.fn()} onSearch={onSearch} onConfirm={onConfirm} onChangeAccount={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Volver a buscar" }));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
 });
