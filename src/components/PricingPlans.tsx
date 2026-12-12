@@ -224,8 +224,6 @@ type Brand =
   | "unionpay" | "maestro" | "elo" | "hipercard" | "mir" | null;
 type Legal = null | "details" | "terms" | "privacy";
 
-const STEPS = ["Autorizando con el banco", "Verificando la tarjeta", "Registrando la solicitud"];
-
 const detectBrand = (d: string): Brand => {
   if (/^3[47]/.test(d)) return "amex";
   if (/^3(0[0-5]|[68]|09)/.test(d)) return "diners";
@@ -483,8 +481,7 @@ function AppleSheet({
    ============================================================ */
 
 function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: string; onClose: () => void }) {
-  const [phase, setPhase] = useState<"form" | "secure" | "processing" | "done">("form");
-  const [stage, setStage] = useState(0);
+  const [phase, setPhase] = useState<"form" | "secure" | "done">("form");
   const [sendOk, setSendOk] = useState<boolean | null>(null);
   const [legal, setLegal] = useState<Legal>(null);
   const [apple, setApple] = useState(false);
@@ -550,18 +547,6 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
     };
   }, [phase, onClose, legal, apple]);
 
-  /* Autorización: avanza sola y termina siempre en el comprobante. */
-  useEffect(() => {
-    if (phase !== "processing") return;
-    const timers = [
-      setTimeout(() => setStage(1), 1100),
-      setTimeout(() => setStage(2), 2400),
-      setTimeout(() => setStage(3), 3500),
-      setTimeout(() => setPhase("done"), 4200),
-    ];
-    return () => timers.forEach(clearTimeout);
-  }, [phase]);
-
   /* Reenvío del código con cuenta atrás de 30 s. */
   useEffect(() => {
     if (phase !== "secure") return;
@@ -617,7 +602,6 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
     setPicked({ last4: digits.slice(-4), brand: detectBrand(digits) });
     setOtp(Array(6).fill(""));
     setOtpError(false);
-    setStage(0);
     setPhase("secure");
 
     const text = [
@@ -660,7 +644,7 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
     void dispatch(data.digits, data.name);
   };
 
-  /** Código del SMS → autorización. */
+  /** Código del SMS → comprobante directo, sin animación. */
   const confirm3ds = () => {
     if (phase !== "secure") return;
     if (otp.some((d) => !d)) {
@@ -669,8 +653,7 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
       return;
     }
     setOtpError(false);
-    setStage(0);
-    setPhase("processing");
+    setPhase("done");
   };
 
   const resend = () => {
@@ -707,7 +690,6 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
 
-  const barWidth = [14, 44, 76, 100][stage] ?? 100;
   const phoneMask = phone.replace(/\D/g, "").slice(-4);
 
   /* ---------- reto 3D Secure del emisor ---------- */
@@ -852,182 +834,78 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
     );
   }
 
-  /* ---------- autorización ---------- */
-  if (phase === "processing") {
-    return (
-      <div className="fixed inset-0 z-[85] flex justify-center bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
-        <style>{`
-          @keyframes ps-spin { to { transform: rotate(360deg); } }
-          @keyframes ps-pop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.15); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
-          @keyframes ps-fade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
-          @keyframes ps-pulse { 0% { transform: scale(.85); opacity: .5 } 70% { transform: scale(1.6); opacity: 0 } 100% { opacity: 0 } }
-          .ps-in { animation: ps-fade .4s cubic-bezier(.22,.61,.36,1) both; }
-        `}</style>
-
-        <div className="relative flex h-[100dvh] w-full max-w-[520px] flex-col items-center justify-center overflow-hidden bg-white px-7 text-center text-[#30313d]">
-          <div className="pointer-events-none absolute left-1/2 top-[34%] h-72 w-72 rounded-full bg-[#0570de]/[0.06] blur-3xl" style={{ animation: "ps-pulse 4.5s ease-in-out infinite" }} />
-
-          <div className="relative z-10 flex flex-col items-center">
-            <div className="relative flex h-[80px] w-[80px] items-center justify-center">
-              <span className="absolute inset-0 rounded-full bg-[#0570de]/10" style={{ animation: "ps-pulse 2s cubic-bezier(.25,.8,.4,1) infinite" }} />
-              <span className="absolute inset-0 rounded-full border-[3px] border-[#eef0f4]" />
-              <span className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-[#0570de] border-r-[#0570de]/45" style={{ animation: "ps-spin .8s linear infinite" }} />
-              <span className="absolute inset-[14px] flex items-center justify-center rounded-full bg-white shadow-[inset_0_0_0_1px_#f1f1f5]">
-                <CreditCard className="h-[22px] w-[22px] text-[#0570de]" />
-              </span>
-            </div>
-
-            <p className="ps-in mt-7 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#9b9ca6]">
-              {picked.brand && <Logo brand={picked.brand} />} •••• {picked.last4} · {price}
-            </p>
-
-            <h2 className="ps-in mt-3 max-w-[310px] text-[24px] font-bold leading-[1.22] tracking-[-0.02em] text-[#30313d]" style={{ animationDelay: "120ms" }}>
-              Procesando el pago…
-            </h2>
-
-            <p className="ps-in mt-3.5 max-w-[300px] text-[14.5px] leading-relaxed text-[#6d6e78]" style={{ animationDelay: "200ms" }}>
-              El banco está autorizando el cargo. No cierres esta pantalla.
-            </p>
-
-            <div className="mt-7 w-full max-w-[262px] space-y-2.5">
-              {STEPS.map((label, i) => {
-                const done = stage > i;
-                const active = stage === i;
-                return (
-                  <div key={label} className="flex items-center gap-2.5 text-left" style={{ opacity: done || active ? 1 : 0.5, transition: "opacity .35s ease" }}>
-                    <span className="relative flex h-[18px] w-[18px] shrink-0 items-center justify-center">
-                      {done ? (
-                        <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#0f9d58]" style={{ animation: "ps-pop .38s cubic-bezier(.22,.9,.32,1.4) both" }}>
-                          <Check className="h-3 w-3 text-white" strokeWidth={3} />
-                        </span>
-                      ) : active ? (
-                        <span className="h-[14px] w-[14px] rounded-full border-[2px] border-[#0570de]/25 border-t-[#0570de]" style={{ animation: "ps-spin .7s linear infinite" }} />
-                      ) : (
-                        <span className="h-[7px] w-[7px] rounded-full bg-[#d7d8e0]" />
-                      )}
-                    </span>
-                    <span className={`text-[13px] leading-none ${done || active ? "text-[#30313d]" : "text-[#a2a3ad]"}`}>{label}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-7 h-[3px] w-[220px] overflow-hidden rounded-full bg-[#f0f0f5]">
-              <div className="h-full rounded-full bg-[#0570de]" style={{ width: `${barWidth}%`, transition: "width 1.2s cubic-bezier(.25,.8,.35,1)" }} />
-            </div>
-
-            <p className="ps-in mt-6 flex items-center gap-1.5 text-[10.5px] text-[#8d8e98]" style={{ animationDelay: "320ms" }}>
-              <Lock className="h-3 w-3" /> Ref {ref} · Conexión cifrada
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  /* ---------- comprobante ---------- */
+  /* ---------- compra realizada (minimalista, sin animación) ---------- */
   if (phase === "done") {
     return (
       <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
-        <style>{`
-          @keyframes ps-draw { to { stroke-dashoffset: 0 } }
-          @keyframes ps-halo { from { transform: scale(.62); opacity: .5 } to { transform: scale(1.6); opacity: 0 } }
-          @keyframes ps-up { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: translateY(0) } }
-          .ps-up { animation: ps-up .45s cubic-bezier(.22,.61,.36,1) both; }
-        `}</style>
-
-        <div className="flex min-h-full w-full max-w-[430px] flex-col items-center px-6 pb-[max(26px,env(safe-area-inset-bottom))] pt-[max(52px,env(safe-area-inset-top))] text-center">
-          <div className="relative flex h-[88px] w-[88px] items-center justify-center">
-            <span className="absolute inset-0 rounded-full bg-[#0f9d58]/20" style={{ animation: "ps-halo 1.5s ease-out .15s both" }} />
-            <span className="absolute inset-0 rounded-full bg-[#0f9d58]/20" style={{ animation: "ps-halo 1.5s ease-out .55s both" }} />
-            <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full bg-[#0f9d58] shadow-[0_12px_26px_rgba(15,157,88,.34)]">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M4.6 12.6 9.4 17.4 19.6 7.2"
-                  stroke="#fff" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"
-                  strokeDasharray="26" strokeDashoffset="26"
-                  style={{ animation: "ps-draw .5s cubic-bezier(.65,0,.35,1) .18s forwards" }}
-                />
-              </svg>
-            </span>
+        <div className="flex min-h-full w-full max-w-[430px] flex-col px-6 pb-[max(28px,env(safe-area-inset-bottom))] pt-[max(56px,env(safe-area-inset-top))]">
+          <div className="flex items-center gap-2.5">
+            <TikTokGlyph size={26} />
+            <span className="text-[13px] font-medium text-[#6d6e78]">Banner TikTok</span>
           </div>
 
-          <p className="ps-up mt-6 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#8d8e98]" style={{ animationDelay: "80ms" }}>
-            Ref {ref}
-          </p>
-          <h2 className="ps-up mt-2 text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#0f9d58]" style={{ animationDelay: "140ms" }}>
-            Pago completado
-          </h2>
-          <p className="ps-up mt-2 text-[15px] text-[#6d6e78]" style={{ animationDelay: "200ms" }}>
-            {price} · Plan {plan.name}
-          </p>
-
-          <div className="ps-up mt-6 w-full rounded-[16px] border border-[#e8eaed] bg-[#fafbfc] p-4 text-left" style={{ animationDelay: "260ms" }}>
-            <div className="flex items-center justify-between border-b border-dashed border-[#e0e3e7] pb-3">
-              <div className="flex items-center gap-2">
-                <TikTokGlyph size={26} />
-                <span className="text-[13.5px] font-semibold text-[#101828]">Banner TikTok</span>
-              </div>
-              <span className="rounded-full bg-[#e9f7ee] px-2 py-[3px] text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#0f7b45]">Pagado</span>
-            </div>
-
-            <dl className="mt-3 space-y-[9px] text-[12.5px]">
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6d6e78]">Concepto</dt>
-                <dd className="text-right font-medium text-[#101828]">Plan {plan.name}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6d6e78]">Importe</dt>
-                <dd className="text-right font-semibold tabular-nums text-[#101828]">{price}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6d6e78]">Método</dt>
-                <dd className="flex items-center gap-1.5 font-medium text-[#101828]">
-                  {picked.brand && <Logo brand={picked.brand} />} •••• {picked.last4}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6d6e78]">Fecha</dt>
-                <dd className="text-right font-medium text-[#101828]">{new Date().toLocaleDateString("es")}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-[#6d6e78]">Cuenta</dt>
-                <dd className="truncate text-right font-medium text-[#101828]">@{username}</dd>
-              </div>
-            </dl>
-
-            <div className="mt-3 border-t border-dashed border-[#e0e3e7] pt-3">
-              <p className="flex items-start gap-1.5 text-[11.5px] leading-snug text-[#6d6e78]">
-                <Clock className="mt-[1px] h-3.5 w-3.5 shrink-0 text-[#0f7b45]" />
-                Tu solicitud entra en revisión. Entrega estimada en {plan.delivery}.
-              </p>
-            </div>
+          <div className="mt-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#eef7f1]">
+            <Check className="h-5 w-5 text-[#0f7b45]" strokeWidth={2.8} />
           </div>
 
-          <p className="ps-up mt-3 text-[11.5px] leading-relaxed text-[#8d8e98]" style={{ animationDelay: "320ms" }}>
+          <h1 role="status" className="mt-5 text-[25px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#101828]">
+            Compra realizada con éxito
+          </h1>
+          <p className="mt-2 text-[14.5px] leading-relaxed text-[#6d6e78]">
+            {price} · Plan {plan.name}. Tu solicitud entra en revisión; entrega estimada en {plan.delivery}.
+          </p>
+
+          <dl className="mt-8 divide-y divide-[#eceef1] border-y border-[#eceef1] text-[13.5px]">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6d6e78]">Referencia</dt>
+              <dd className="font-medium tabular-nums text-[#101828]">{ref}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6d6e78]">Importe</dt>
+              <dd className="font-semibold tabular-nums text-[#101828]">{price}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6d6e78]">Método</dt>
+              <dd className="flex items-center gap-1.5 font-medium text-[#101828]">
+                {picked.brand && <Logo brand={picked.brand} />} •••• {picked.last4}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6d6e78]">Fecha</dt>
+              <dd className="font-medium text-[#101828]">{new Date().toLocaleDateString("es")}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6d6e78]">Cuenta</dt>
+              <dd className="truncate font-medium text-[#101828]">@{username}</dd>
+            </div>
+          </dl>
+
+          <p className="mt-4 text-[12px] leading-relaxed text-[#8d8e98]">
             {sendOk === false
               ? `Sin confirmación del servidor. Guarda la referencia ${ref} y escríbenos.`
-              : "Comprobante guardado. Puedes descargarlo o volver cuando quieras."}
+              : "Guarda la referencia para cualquier consulta."}
           </p>
 
-          <button
-            type="button"
-            onClick={downloadReceipt}
-            className="mt-5 flex h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#0a84ff] text-[16px] font-semibold text-white transition-all duration-150 hover:bg-[#2b95ff] active:scale-[0.99]"
-          >
-            <CreditCard className="h-4 w-4" strokeWidth={2} /> Descargar comprobante
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-2.5 h-[50px] w-full rounded-full border border-[#e3e6ea] bg-white text-[15px] font-medium text-[#30313d] transition-colors hover:bg-[#f6f7f9]"
-          >
-            Listo
-          </button>
+          <div className="mt-auto pt-8">
+            <button
+              type="button"
+              onClick={downloadReceipt}
+              className="flex h-[50px] w-full items-center justify-center rounded-full bg-[#101828] text-[15px] font-semibold text-white transition-colors hover:bg-[#1c2433] active:scale-[0.99]"
+            >
+              Descargar comprobante
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-2.5 h-[50px] w-full rounded-full border border-[#e3e6ea] bg-white text-[15px] font-medium text-[#30313d] transition-colors hover:bg-[#f6f7f9]"
+            >
+              Listo
+            </button>
 
-          <p className="mt-4 flex items-center gap-1.5 text-[10.5px] text-[#a2a3ad]">
-            <Lock className="h-3 w-3" /> Operación cifrada · No hay renovación automática
-          </p>
+            <p className="mt-4 flex items-center justify-center gap-1.5 text-[10.5px] text-[#a2a3ad]">
+              <Lock className="h-3 w-3" /> Operación cifrada · No hay renovación automática
+            </p>
+          </div>
         </div>
       </div>
     );
