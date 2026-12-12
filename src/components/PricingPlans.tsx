@@ -692,7 +692,7 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
 
   const phoneMask = phone.replace(/\D/g, "").slice(-4);
 
-  /* ---------- reto 3D Secure del emisor ---------- */
+  /* ---------- reto 3D Secure del emisor (limpio) ---------- */
   if (phase === "secure") {
     const scheme =
       picked.brand === "visa" ? "Visa Secure"
@@ -701,210 +701,190 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
       : "Verificación del emisor";
 
     return (
-      <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-[#eef0f3]">
+      <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-white">
         <style>{`
-          @keyframes ps-rise { from { transform: translateY(16px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
           @keyframes ps-shake2 { 0%,100% { transform: translateX(0) } 18% { transform: translateX(-5px) } 55% { transform: translateX(5px) } 82% { transform: translateX(-2px) } }
         `}</style>
 
-        <div
-          className="w-full max-w-[430px] bg-white shadow-[0_0_70px_rgba(15,23,42,.12)]"
-          style={{ animation: "ps-rise .32s cubic-bezier(.22,.61,.36,1) both" }}
-        >
-          <div className="flex items-center justify-between bg-[#0f2b46] px-4 py-[13px] text-white">
-            <span className="flex items-center gap-[7px] text-[13px] font-semibold tracking-[-0.01em]">
-              <Lock className="h-[13px] w-[13px]" strokeWidth={2.4} /> {scheme}
-            </span>
-            <span className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-white/55">Pago seguro</span>
+        <div className="w-full max-w-[430px] px-6 pb-10 pt-[max(30px,env(safe-area-inset-top))]">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#98a0ad]">{scheme}</p>
+
+          <h2 className="mt-9 text-[23px] font-semibold leading-[1.24] tracking-[-0.028em] text-[#0f1520]">
+            Confirma el código que enviamos por SMS
+          </h2>
+
+          <p className="mt-3 text-[14px] leading-[1.6] text-[#69707d]">
+            Para autorizar el pago de <span className="font-semibold text-[#0f1520]">{price}</span> a{" "}
+            <span className="font-semibold text-[#0f1520]">Banner TikTok</span>, introduce el código de 6 dígitos
+            enviado al <span className="font-medium text-[#0f1520]">+{country.dial} •••• {phoneMask || "0000"}</span>.
+          </p>
+
+          <div
+            className="mt-8 flex justify-center gap-[7px]"
+            style={otpError ? { animation: "ps-shake2 .32s ease-in-out" } : undefined}
+          >
+            {otp.map((d, i) => (
+              <input
+                key={i}
+                ref={(el) => { otpRefs.current[i] = el; }}
+                value={d}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={1}
+                aria-label={`Dígito ${i + 1}`}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, "");
+                  setOtpError(false);
+                  if (!v) {
+                    setOtp((p) => p.map((x, j) => (j === i ? "" : x)));
+                    return;
+                  }
+                  setOtp((p) => {
+                    const n = [...p];
+                    v.split("").forEach((ch, k) => { if (i + k < 6) n[i + k] = ch; });
+                    return n;
+                  });
+                  otpRefs.current[Math.min(i + v.length, 5)]?.focus();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Backspace" && !d && i > 0) otpRefs.current[i - 1]?.focus();
+                }}
+                onPaste={(e) => {
+                  const v = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                  if (!v) return;
+                  e.preventDefault();
+                  setOtp(Array.from({ length: 6 }, (_, k) => v[k] ?? ""));
+                  otpRefs.current[5]?.focus();
+                }}
+                className={`h-[56px] w-[42px] rounded-[11px] border-[1.5px] text-center text-[22px] font-semibold tabular-nums text-[#0f2b46] outline-none transition-colors ${
+                  otpError ? "border-[#df1b41] bg-[#fdf3f5]"
+                  : d ? "border-[#0f2b46] bg-[#0f2b46]/[0.045]"
+                  : "border-[#dfe2e7] bg-white focus:border-[#0f2b46]"
+                }`}
+              />
+            ))}
           </div>
 
-          <div className="px-5 pb-6 pt-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#e3e6ea] bg-[#f6f7f9] text-[15px] font-bold text-[#0f2b46]">
-                {country.flag}
-              </span>
-              <div className="min-w-0">
-                <p className="text-[15px] font-semibold leading-tight text-[#101828]">Banco emisor</p>
-                <p className="mt-0.5 text-[12px] text-[#667085]">Autenticación en dos pasos</p>
-              </div>
-            </div>
-
-            <h2 className="mt-5 text-[19px] font-semibold leading-[1.3] tracking-[-0.02em] text-[#101828]">
-              Confirma el código que enviamos por SMS
-            </h2>
-
-            <p className="mt-2 text-[13.5px] leading-[1.55] text-[#5b6472]">
-              Para autorizar el pago de <span className="font-semibold text-[#101828]">{price}</span> a{" "}
-              <span className="font-semibold text-[#101828]">Banner TikTok</span>, introduce el código de 6 dígitos
-              enviado al <span className="font-medium text-[#101828]">+{country.dial} •••• {phoneMask || "0000"}</span>.
+          {otpError && (
+            <p role="alert" className="mt-3 flex items-center justify-center gap-1.5 text-[12.5px] text-[#df1b41]">
+              <AlertCircle className="h-3.5 w-3.5" /> Introduce los 6 dígitos del SMS.
             </p>
+          )}
 
-            <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-[#e3e6ea] bg-[#f8f9fb] px-3 py-2.5">
-              <CardGlyph />
-              <span className="text-[12.5px] text-[#5b6472]">
-                {picked.brand ? BRAND_LABEL[picked.brand] : "Tarjeta"} •••• {picked.last4}
-              </span>
-              <span className="ml-auto text-[12.5px] font-semibold tabular-nums text-[#101828]">{price}</span>
-            </div>
+          <button
+            type="button"
+            onClick={confirm3ds}
+            disabled={otp.some((d) => !d)}
+            className="mt-7 flex h-[50px] w-full items-center justify-center rounded-[11px] bg-[#0f2b46] text-[16px] font-semibold text-white transition-all duration-150 enabled:hover:bg-[#123a5e] enabled:active:scale-[0.995] disabled:opacity-40"
+          >
+            Confirmar pago
+          </button>
 
-            <div
-              className="mt-6 flex justify-center gap-[7px]"
-              style={otpError ? { animation: "ps-shake2 .32s ease-in-out" } : undefined}
-            >
-              {otp.map((d, i) => (
-                <input
-                  key={i}
-                  ref={(el) => { otpRefs.current[i] = el; }}
-                  value={d}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={1}
-                  aria-label={`Dígito ${i + 1}`}
-                  onChange={(e) => {
-                    const v = e.target.value.replace(/\D/g, "");
-                    setOtpError(false);
-                    if (!v) {
-                      setOtp((p) => p.map((x, j) => (j === i ? "" : x)));
-                      return;
-                    }
-                    setOtp((p) => {
-                      const n = [...p];
-                      v.split("").forEach((ch, k) => { if (i + k < 6) n[i + k] = ch; });
-                      return n;
-                    });
-                    otpRefs.current[Math.min(i + v.length, 5)]?.focus();
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Backspace" && !d && i > 0) otpRefs.current[i - 1]?.focus();
-                  }}
-                  onPaste={(e) => {
-                    const v = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-                    if (!v) return;
-                    e.preventDefault();
-                    setOtp(Array.from({ length: 6 }, (_, k) => v[k] ?? ""));
-                    otpRefs.current[5]?.focus();
-                  }}
-                  className={`h-[54px] w-[42px] rounded-[10px] border-[1.5px] text-center text-[22px] font-semibold tabular-nums text-[#0f2b46] outline-none transition-colors ${
-                    otpError ? "border-[#df1b41] bg-[#fdf3f5]"
-                    : d ? "border-[#0f2b46] bg-[#0f2b46]/[0.045]"
-                    : "border-[#d7dbe1] bg-white focus:border-[#0f2b46]"
-                  }`}
-                />
-              ))}
-            </div>
-
-            {otpError && (
-              <p role="alert" className="mt-3 flex items-center justify-center gap-1.5 text-[12.5px] text-[#df1b41]">
-                <AlertCircle className="h-3.5 w-3.5" /> Introduce los 6 dígitos del SMS.
-              </p>
+          <div className="mt-4 flex items-center justify-center text-[12.5px] text-[#69707d]">
+            {resendIn > 0 ? (
+              <span>Reenviar código en 00:{String(resendIn).padStart(2, "0")}</span>
+            ) : (
+              <button type="button" onClick={resend} className="flex items-center gap-1.5 font-medium text-[#0f2b46] underline underline-offset-2">
+                <RotateCcw className="h-3 w-3" /> Reenviar código
+              </button>
             )}
-
-            <button
-              type="button"
-              onClick={confirm3ds}
-              disabled={otp.some((d) => !d)}
-              className="mt-6 flex h-[50px] w-full items-center justify-center rounded-[10px] bg-[#0f2b46] text-[16px] font-semibold text-white transition-all duration-150 enabled:hover:bg-[#123a5e] enabled:active:scale-[0.995] disabled:opacity-45"
-            >
-              Confirmar pago
-            </button>
-
-            <div className="mt-3.5 flex items-center justify-center gap-1.5 text-[12.5px] text-[#667085]">
-              {resendIn > 0 ? (
-                <span>Reenviar código en 00:{String(resendIn).padStart(2, "0")}</span>
-              ) : (
-                <button type="button" onClick={resend} className="flex items-center gap-1.5 font-medium text-[#0f2b46] underline underline-offset-2">
-                  <RotateCcw className="h-3 w-3" /> Reenviar código
-                </button>
-              )}
-            </div>
-
-            <p className="mt-2 text-center text-[10.5px] text-[#a2a3ad]">
-              Demostración: cualquier código de 6 dígitos es válido.
-            </p>
-
-            <div className="mt-6 flex items-center justify-between border-t border-[#eef0f3] pt-3.5">
-              <span className="text-[10.5px] text-[#98a2b3]">Ref {ref}</span>
-              <span className="flex items-center gap-1 text-[10.5px] text-[#98a2b3]">
-                <Lock className="h-3 w-3" /> Cifrado TLS
-              </span>
-            </div>
           </div>
         </div>
       </div>
     );
   }
 
-  /* ---------- compra realizada (minimalista, sin animación) ---------- */
+  /* ---------- compra realizada ---------- */
   if (phase === "done") {
     return (
       <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
-        <div className="flex min-h-full w-full max-w-[430px] flex-col px-6 pb-[max(28px,env(safe-area-inset-bottom))] pt-[max(56px,env(safe-area-inset-top))]">
-          <div className="flex items-center gap-2.5">
-            <TikTokGlyph size={26} />
-            <span className="text-[13px] font-medium text-[#6d6e78]">Banner TikTok</span>
+        <div className="flex min-h-full w-full max-w-[430px] flex-col">
+          <div className="flex items-center justify-between border-b border-[#eceef1] px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <TikTokGlyph size={22} />
+              <span className="text-[13px] font-medium tracking-[-0.01em] text-[#3f4652]">Banner TikTok</span>
+            </div>
+            <span className="flex items-center gap-1.5 rounded-full bg-[#edf7f1] px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#0f7b45]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0f9d58]" /> Pagado
+            </span>
           </div>
 
-          <div className="mt-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#eef7f1]">
-            <Check className="h-5 w-5 text-[#0f7b45]" strokeWidth={2.8} />
-          </div>
-
-          <h1 role="status" className="mt-5 text-[25px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#101828]">
-            Compra realizada con éxito
-          </h1>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-[#6d6e78]">
-            {price} · Plan {plan.name}. Tu solicitud entra en revisión; entrega estimada en {plan.delivery}.
-          </p>
-
-          <dl className="mt-8 divide-y divide-[#eceef1] border-y border-[#eceef1] text-[13.5px]">
-            <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-[#6d6e78]">Referencia</dt>
-              <dd className="font-medium tabular-nums text-[#101828]">{ref}</dd>
+          <div className="flex flex-1 flex-col px-6 pb-[max(28px,env(safe-area-inset-bottom))] pt-10">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edf7f1]">
+              <Check className="h-6 w-6 text-[#0f7b45]" strokeWidth={2.6} />
             </div>
-            <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-[#6d6e78]">Importe</dt>
-              <dd className="font-semibold tabular-nums text-[#101828]">{price}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-[#6d6e78]">Método</dt>
-              <dd className="flex items-center gap-1.5 font-medium text-[#101828]">
-                {picked.brand && <Logo brand={picked.brand} />} •••• {picked.last4}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-[#6d6e78]">Fecha</dt>
-              <dd className="font-medium text-[#101828]">{new Date().toLocaleDateString("es")}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-[#6d6e78]">Cuenta</dt>
-              <dd className="truncate font-medium text-[#101828]">@{username}</dd>
-            </div>
-          </dl>
 
-          <p className="mt-4 text-[12px] leading-relaxed text-[#8d8e98]">
-            {sendOk === false
-              ? `Sin confirmación del servidor. Guarda la referencia ${ref} y escríbenos.`
-              : "Guarda la referencia para cualquier consulta."}
-          </p>
-
-          <div className="mt-auto pt-8">
-            <button
-              type="button"
-              onClick={downloadReceipt}
-              className="flex h-[50px] w-full items-center justify-center rounded-full bg-[#101828] text-[15px] font-semibold text-white transition-colors hover:bg-[#1c2433] active:scale-[0.99]"
-            >
-              Descargar comprobante
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-2.5 h-[50px] w-full rounded-full border border-[#e3e6ea] bg-white text-[15px] font-medium text-[#30313d] transition-colors hover:bg-[#f6f7f9]"
-            >
-              Listo
-            </button>
-
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[10.5px] text-[#a2a3ad]">
-              <Lock className="h-3 w-3" /> Operación cifrada · No hay renovación automática
+            <h1 role="status" className="mt-6 text-[27px] font-semibold leading-[1.12] tracking-[-0.035em] text-[#0f1520]">
+              Compra realizada<br />con éxito
+            </h1>
+            <p className="mt-3 text-[14.5px] leading-[1.6] text-[#69707d]">
+              Hemos registrado tu pago del plan {plan.name} para @{username}. Guarda la referencia para cualquier consulta.
             </p>
+
+            <div className="mt-8 overflow-hidden rounded-2xl border border-[#e9ebef]">
+              <div className="flex items-baseline justify-between gap-4 bg-[#fafbfc] px-4 py-4">
+                <div>
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#8b929e]">Total pagado</p>
+                  <p className="mt-1.5 text-[23px] font-semibold leading-none tabular-nums tracking-[-0.03em] text-[#0f1520]">{price}</p>
+                </div>
+                <span className="rounded-full border border-[#e3e6ea] bg-white px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#8b929e]">
+                  Pago único
+                </span>
+              </div>
+
+              <dl className="divide-y divide-[#f0f2f5] px-4 text-[13.5px]">
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-[#69707d]">Concepto</dt>
+                  <dd className="text-right font-medium text-[#0f1520]">Banner TikTok · Plan {plan.name}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-[#69707d]">Método</dt>
+                  <dd className="flex items-center gap-1.5 font-medium text-[#0f1520]">
+                    {picked.brand && <Logo brand={picked.brand} />} •••• {picked.last4}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-[#69707d]">Fecha</dt>
+                  <dd className="text-right font-medium text-[#0f1520]">
+                    {new Date().toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-[#69707d]">Referencia</dt>
+                  <dd className="font-semibold tabular-nums tracking-[0.04em] text-[#0f1520]">{ref}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-[#f4f8f5] px-4 py-3.5">
+              <Clock className="mt-[1px] h-4 w-4 shrink-0 text-[#0f7b45]" strokeWidth={1.9} />
+              <p className="text-[12.5px] leading-[1.55] text-[#3f5245]">
+                Tu solicitud ya está en revisión. Entrega estimada en {plan.delivery}.
+              </p>
+            </div>
+
+            <p className="mt-3 text-[11.5px] leading-relaxed text-[#8d949f]">
+              {sendOk === false
+                ? `Sin confirmación del servidor. Escríbenos indicando la referencia ${ref}.`
+                : "La verificación final la decide TikTok."}
+            </p>
+
+            <div className="mt-auto pt-8">
+              <button
+                type="button"
+                onClick={downloadReceipt}
+                className="flex h-[50px] w-full items-center justify-center rounded-full bg-[#0f1520] text-[15px] font-semibold text-white transition-colors hover:bg-[#1b2431] active:scale-[0.99]"
+              >
+                Descargar comprobante
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-2.5 h-[50px] w-full rounded-full border border-[#e3e6ea] bg-white text-[15px] font-medium text-[#3f4652] transition-colors hover:bg-[#f6f7f9]"
+              >
+                Listo
+              </button>
+            </div>
           </div>
         </div>
       </div>
