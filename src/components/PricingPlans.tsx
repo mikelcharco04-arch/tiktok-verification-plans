@@ -324,7 +324,6 @@ const BRAND_LABEL: Record<Exclude<Brand, null>, string> = {
 };
 
 const BRAND_META: Partial<Record<Exclude<Brand, null>, { bg: string; fg: string; label: string; size: number }>> = {
-  diners: { bg: "#0079be", fg: "#fff", label: "DINERS", size: 4.4 },
   jcb: { bg: "#0b4ea2", fg: "#fff", label: "JCB", size: 7 },
   unionpay: { bg: "#d10429", fg: "#fff", label: "UNIONPAY", size: 4 },
   maestro: { bg: "#0f6cb0", fg: "#fff", label: "maestro", size: 5 },
@@ -333,13 +332,14 @@ const BRAND_META: Partial<Record<Exclude<Brand, null>, { bg: string; fg: string;
   mir: { bg: "#0f754e", fg: "#fff", label: "МИР", size: 6 },
 };
 
+/** Logos de marca, dibujados uno a uno como en el checkout de referencia. */
 function Logo({ brand, active = true }: { brand: Exclude<Brand, null>; active?: boolean }) {
   const cls = `shrink-0 transition-all duration-150 ${active ? "opacity-100" : "opacity-30 saturate-0"}`;
   const meta = BRAND_META[brand];
 
   if (meta) {
     return (
-      <span aria-hidden="true" className={`${cls} flex h-[16px] w-[25px] items-center justify-center rounded-[2.6px] font-bold leading-none`}
+      <span aria-hidden="true" className={`${cls} flex h-[17px] w-[26px] items-center justify-center rounded-[3px] font-bold leading-none`}
         style={{ background: meta.bg, color: meta.fg, fontSize: meta.size, letterSpacing: "-0.1px" }}>
         {meta.label}
       </span>
@@ -347,36 +347,39 @@ function Logo({ brand, active = true }: { brand: Exclude<Brand, null>; active?: 
   }
   if (brand === "visa") {
     return (
-      <svg width="25" height="16" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
-        <rect x="0.5" y="0.5" width="25" height="16" rx="2.6" fill="#fff" stroke="#dcdcdc" strokeWidth="1" />
-        <text x="13" y="11.5" textAnchor="middle" fontFamily="'Arial Black',Arial,sans-serif" fontSize="6.6" fontWeight="900" fontStyle="italic" fill="#1a1f71" letterSpacing="-0.35">VISA</text>
+      <svg width="26" height="17" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
+        <rect x="0.5" y="0.5" width="25" height="16" rx="3" fill="#fff" stroke="#e2e2e2" />
+        <text x="13" y="12" textAnchor="middle" fontFamily="'Arial Black',Arial,Helvetica,sans-serif" fontSize="7.6" fontWeight="900" fontStyle="italic" fill="#1a1f71" letterSpacing="-0.55">VISA</text>
       </svg>
     );
   }
   if (brand === "mastercard") {
     return (
-      <svg width="25" height="16" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
-        <rect width="26" height="17" rx="2.6" fill="#161616" />
-        <circle cx="10.2" cy="8.5" r="5" fill="#eb001b" />
-        <circle cx="15.8" cy="8.5" r="5" fill="#f79e1b" />
-        <path d="M13 4.35a5 5 0 0 0 0 8.3 5 5 0 0 0 0-8.3z" fill="#ff5f00" />
+      <svg width="26" height="17" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
+        <rect width="26" height="17" rx="3" fill="#171717" />
+        <circle cx="10.1" cy="8.5" r="5.1" fill="#eb001b" />
+        <circle cx="15.9" cy="8.5" r="5.1" fill="#f79e1b" />
+        <path d="M13 4.42a5.1 5.1 0 0 0 0 8.16 5.1 5.1 0 0 0 0-8.16z" fill="#ff5f00" />
       </svg>
     );
   }
   if (brand === "amex") {
     return (
-      <svg width="25" height="16" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
-        <rect width="26" height="17" rx="2.6" fill="#016fd0" />
-        <rect x="1.8" y="1.8" width="22.4" height="13.4" rx="1.2" fill="none" stroke="#fff" strokeWidth="0.9" />
-        <text x="13" y="10.8" textAnchor="middle" fontFamily="'Arial Black',Arial,sans-serif" fontSize="5.4" fontWeight="900" fill="#fff" letterSpacing="0.15">AMEX</text>
+      <svg width="26" height="17" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
+        <rect width="26" height="17" rx="3" fill="#016fd0" />
+        <text x="13" y="8.1" textAnchor="middle" fontFamily="'Arial Black',Arial,Helvetica,sans-serif" fontSize="6.2" fontWeight="900" fill="#fff" letterSpacing="-0.25">AM</text>
+        <text x="13" y="14.5" textAnchor="middle" fontFamily="'Arial Black',Arial,Helvetica,sans-serif" fontSize="6.2" fontWeight="900" fill="#fff" letterSpacing="-0.25">EX</text>
       </svg>
     );
   }
+  /* Diners: círculo azul partido en blanco, sobre tarjeta blanca. */
   return (
-    <svg width="25" height="16" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
-      <rect x="0.5" y="0.5" width="25" height="16" rx="2.6" fill="#fff" stroke="#dcdcdc" strokeWidth="1" />
-      <circle cx="13" cy="8.5" r="5.4" fill="#fff" stroke="#0079be" strokeWidth="1.1" />
-      <rect x="9.2" y="7.3" width="7.6" height="2.4" fill="#fff" />
+    <svg width="26" height="17" viewBox="0 0 26 17" aria-hidden="true" className={cls}>
+      <rect x="0.5" y="0.5" width="25" height="16" rx="3" fill="#fff" stroke="#e2e2e2" />
+      <circle cx="13" cy="8.5" r="5.5" fill="#0079be" />
+      <ellipse cx="11.5" cy="8.5" rx="1.45" ry="3.6" fill="#fff" />
+      <ellipse cx="14.5" cy="8.5" rx="1.45" ry="3.6" fill="#fff" />
+      <rect x="12.65" y="4.9" width="0.7" height="7.2" fill="#0079be" />
     </svg>
   );
 }
@@ -577,10 +580,7 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
-    const prevBg = document.body.style.backgroundColor;
     document.body.style.overflow = "hidden";
-    /* Fondo del documento en negro: el rebote superior e inferior no muestra blanco. */
-    document.body.style.backgroundColor = "#000";
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (apple) setApple(false);
@@ -590,7 +590,6 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
-      document.body.style.backgroundColor = prevBg;
       window.removeEventListener("keydown", onKey);
     };
   }, [phase, onClose, legal, apple]);
@@ -725,8 +724,8 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
   /* ---------- carga ---------- */
   if (phase === "processing") {
     return (
-      <div className="fixed inset-0 z-[85] flex justify-center bg-black font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
-        <div className="flex w-full max-w-[430px] flex-col items-center justify-center bg-white px-8 pb-16">
+      <div className="fixed inset-0 z-[85] flex justify-center bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
+        <div className="flex w-full max-w-[430px] flex-col items-center justify-center px-8 pb-16">
           <div className={`flex flex-col items-center transition-opacity duration-500 ${progress > 86 ? "opacity-0" : "opacity-100"}`}>
             <div className="relative h-[136px] w-[136px]">
               <svg viewBox="0 0 136 136" className="h-full w-full -rotate-90" aria-hidden="true">
@@ -767,13 +766,13 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
   /* ---------- compra realizada ---------- */
   if (phase === "done") {
     return (
-      <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-black font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
+      <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
         <style>{`
           @keyframes ps-enter { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: translateY(0) } }
         `}</style>
 
         <div
-          className="flex min-h-full w-full max-w-[430px] flex-col bg-white"
+          className="flex min-h-full w-full max-w-[430px] flex-col"
           style={{ animation: "ps-enter .55s cubic-bezier(.22,.61,.36,1) both" }}
         >
           <div className="flex items-center justify-between border-b border-[#eceef1] px-5 py-3.5">
@@ -870,7 +869,17 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
 
   /* ---------- formulario ---------- */
   return (
-    <div className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black" style={{ WebkitOverflowScrolling: "touch" }}>
+    <div
+      className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-white"
+      style={{
+        WebkitOverflowScrolling: "touch",
+        /* Negro arriba, blanco abajo: cada extremo muestra su color al rebotar. */
+        backgroundImage: "linear-gradient(#000, #000)",
+        backgroundSize: "100% 240px",
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "top",
+      }}
+    >
       <style>{`
         @keyframes ps-shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
         @keyframes ps-sheet { from { transform: translateY(100%) } to { transform: translateY(0) } }
@@ -879,7 +888,7 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
         .ps-veil { animation: ps-veil .22s ease-out both; }
       `}</style>
 
-      <div className="min-h-full bg-black font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
+      <div className="min-h-full bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
         <form onSubmit={startPay} noValidate className="mx-auto w-full max-w-[414px] bg-white pb-8 text-[#1a1a1a] antialiased">
           {/* ---------- cabecera oscura (se desplaza con el contenido) ---------- */}
           <div className="bg-black px-[15px] pb-[18px] pt-[max(8px,env(safe-area-inset-top))] text-center text-white">
