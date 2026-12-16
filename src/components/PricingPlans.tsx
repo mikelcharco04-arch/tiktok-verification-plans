@@ -579,7 +579,7 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
     const prevOverflow = document.body.style.overflow;
     const prevBg = document.body.style.backgroundColor;
     document.body.style.overflow = "hidden";
-    /* El fondo del documento también en negro: al arrastrar no se ve blanco. */
+    /* Fondo del documento en negro: el rebote superior e inferior no muestra blanco. */
     document.body.style.backgroundColor = "#000";
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -725,8 +725,8 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
   /* ---------- carga ---------- */
   if (phase === "processing") {
     return (
-      <div className="fixed inset-0 z-[85] flex justify-center bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
-        <div className="flex w-full max-w-[430px] flex-col items-center justify-center px-8 pb-16">
+      <div className="fixed inset-0 z-[85] flex justify-center bg-black font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
+        <div className="flex w-full max-w-[430px] flex-col items-center justify-center bg-white px-8 pb-16">
           <div className={`flex flex-col items-center transition-opacity duration-500 ${progress > 86 ? "opacity-0" : "opacity-100"}`}>
             <div className="relative h-[136px] w-[136px]">
               <svg viewBox="0 0 136 136" className="h-full w-full -rotate-90" aria-hidden="true">
@@ -767,13 +767,13 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
   /* ---------- compra realizada ---------- */
   if (phase === "done") {
     return (
-      <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-white font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
+      <div className="fixed inset-0 z-[85] flex justify-center overflow-y-auto bg-black font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
         <style>{`
           @keyframes ps-enter { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: translateY(0) } }
         `}</style>
 
         <div
-          className="flex min-h-full w-full max-w-[430px] flex-col"
+          className="flex min-h-full w-full max-w-[430px] flex-col bg-white"
           style={{ animation: "ps-enter .55s cubic-bezier(.22,.61,.36,1) both" }}
         >
           <div className="flex items-center justify-between border-b border-[#eceef1] px-5 py-3.5">
@@ -881,8 +881,8 @@ function PaymentSheet({ plan, username, onClose }: { plan: Plan; username: strin
 
       <div className="min-h-full bg-black font-[system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
         <form onSubmit={startPay} noValidate className="mx-auto w-full max-w-[414px] bg-white pb-8 text-[#1a1a1a] antialiased">
-          {/* ---------- cabecera oscura (queda fija arriba) ---------- */}
-          <div className="sticky top-0 z-30 bg-black px-[15px] pb-[18px] pt-[max(8px,env(safe-area-inset-top))] text-center text-white">
+          {/* ---------- cabecera oscura (se desplaza con el contenido) ---------- */}
+          <div className="bg-black px-[15px] pb-[18px] pt-[max(8px,env(safe-area-inset-top))] text-center text-white">
             <div className="flex items-center justify-between">
               <div className="flex min-w-0 items-center gap-[9px]">
                 <button type="button" onClick={onClose} aria-label="Volver"
